@@ -1,0 +1,211 @@
+.a4-preview-frame {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  background: #0a1020;
+  border: 1px solid #263350;
+  border-radius: 12px;
+  padding: 18px;
+  overflow-x: auto;
+}
+
+.a4-sheet {
+  width: 100%;
+  max-width: 680px;
+  aspect-ratio: 210 / 297;
+  background: #ffffff;
+  color: #111827;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.a4-sheet.tpl-classic,
+.a4-sheet.tpl-minimal {
+  padding: 28px 32px;
+}
+
+.a4-header {
+  margin-bottom: 14px;
+}
+
+.a4-header h1 {
+  font-size: 22px;
+  color: #111827;
+  margin-bottom: 3px;
+}
+
+.a4-role {
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.a4-contact {
+  font-size: 10.5px;
+  color: #4b5563;
+  line-height: 1.45;
+}
+
+.a4-links {
+  margin-top: 2px;
+}
+
+/* Classic Template */
+.a4-header.tpl-classic {
+  border-bottom: 2px solid #1e3a8a;
+  padding-bottom: 10px;
+}
+
+.a4-header.tpl-classic .a4-role {
+  color: #1e3a8a;
+}
+
+/* Modern Indigo Template */
+.a4-header.tpl-modern {
+  background: #4338ca;
+  color: #ffffff;
+  padding: 22px 28px 18px;
+  margin-bottom: 0;
+}
+
+.a4-header.tpl-modern h1,
+.a4-header.tpl-modern .a4-role,
+.a4-header.tpl-modern .a4-contact {
+  color: #ffffff;
+}
+
+.a4-header.tpl-modern .a4-role,
+.a4-header.tpl-modern .a4-contact {
+  opacity: 0.92;
+}
+
+.tpl-modern .a4-single-body {
+  padding: 18px 28px;
+}
+
+.tpl-modern .a4-sec h3 {
+  color: #4338ca;
+}
+
+/* Minimalist Teal Template */
+.a4-header.tpl-minimal {
+  border-left: 4px solid #0f766e;
+  padding-left: 12px;
+}
+
+.a4-header.tpl-minimal .a4-role,
+.tpl-minimal .a4-sec h3 {
+  color: #0f766e;
+}
+
+/* Tech Two-Column Template */
+.a4-header.tpl-tech {
+  background: #312e81;
+  color: #ffffff;
+  padding: 20px 26px 16px;
+  margin-bottom: 0;
+}
+
+.a4-header.tpl-tech h1,
+.a4-header.tpl-tech .a4-role,
+.a4-header.tpl-tech .a4-contact {
+  color: #ffffff;
+}
+
+.a4-tech-grid {
+  display: grid;
+  grid-template-columns: 33% 67%;
+  flex: 1;
+}
+
+.a4-tech-sidebar {
+  background: #f3f4f6;
+  padding: 16px 14px;
+  border-right: 1px solid #e5e7eb;
+}
+
+.a4-tech-main {
+  padding: 16px 20px;
+}
+
+.tpl-tech .a4-sec h3 {
+  color: #312e81;
+}
+
+/* Shared Section Styles */
+.a4-sec {
+  margin-bottom: 12px;
+}
+
+.a4-sec h3 {
+  font-size: 10.5px;
+  letter-spacing: 0.9px;
+  color: #1e3a8a;
+  border-bottom: 1px solid #d1d5db;
+  padding-bottom: 3px;
+  margin-bottom: 6px;
+}
+
+.a4-sec p {
+  font-size: 10.5px;
+  line-height: 1.48;
+  color: #1f2937;
+}
+
+.a4-skills-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.a4-skill-pill {
+  background: #eef2ff;
+  color: #1e1b4b;
+  border: 1px solid #c7d2fe;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.a4-entry {
+  margin-bottom: 8px;
+}
+
+.a4-entry-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+  margin-bottom: 3px;
+}
+
+.a4-entry-head strong {
+  color: #111827;
+}
+
+.a4-entry-head span {
+  color: #4b5563;
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.a4-stack {
+  font-weight: 500;
+  color: #4b5563 !important;
+}
+
+.a4-sec ul {
+  padding-left: 15px;
+}
+
+.a4-sec li {
+  font-size: 10.2px;
+  line-height: 1.45;
+  color: #1f2937;
+  margin-bottom: 2px;
+}

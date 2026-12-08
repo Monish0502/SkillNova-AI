@@ -1,0 +1,253 @@
+import './A4ResumeSheet.css'
+import type { ResumeBuilderData } from './types'
+
+type A4ResumeSheetProps = {
+  data: ResumeBuilderData
+}
+
+function A4ResumeSheet({ data }: A4ResumeSheetProps) {
+  const contactItems = [data.email, data.phone, data.location].filter(Boolean)
+  const linkItems = data.enabledOptional.links
+    ? [data.linkedin, data.github, data.portfolio].filter(Boolean)
+    : []
+
+  const isTech = data.template === 'tech'
+
+  const renderExperienceSection = () =>
+    data.enabledOptional.experience && data.experiences.length > 0 ? (
+      <section className="a4-sec">
+        <h3>EXPERIENCE</h3>
+        {data.experiences.map(exp => (
+          <div className="a4-entry" key={exp.id}>
+            <div className="a4-entry-head">
+              <strong>
+                {exp.role || 'Role'} · {exp.company || 'Company'}
+              </strong>
+              <span>{exp.duration}</span>
+            </div>
+            <ul>
+              {exp.bullets.filter(Boolean).map((b, i) => (
+                <li key={i}>{b}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+    ) : null
+
+  const renderProjectsSection = () =>
+    data.projects.length > 0 ? (
+      <section className="a4-sec">
+        <h3>PROJECTS</h3>
+        {data.projects.map(proj => (
+          <div className="a4-entry" key={proj.id}>
+            <div className="a4-entry-head">
+              <strong>
+                {proj.title || 'Project Title'}
+                {proj.techStack && (
+                  <span className="a4-stack"> | {proj.techStack}</span>
+                )}
+              </strong>
+              <span>{proj.duration}</span>
+            </div>
+            <ul>
+              {proj.bullets.filter(Boolean).map((b, i) => (
+                <li key={i}>{b}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+    ) : null
+
+  const renderEducationSection = () => (
+    <section className="a4-sec">
+      <h3>EDUCATION</h3>
+      <div className="a4-entry-head">
+        <strong>
+          {data.degree}
+          {data.department ? ` in ${data.department}` : ''} — {data.college}
+        </strong>
+        <span>
+          {data.graduationYear}
+          {data.gpa ? ` · ${data.gpa}` : ''}
+        </span>
+      </div>
+    </section>
+  )
+
+  return (
+    <div className="a4-preview-frame">
+      <div className={`a4-sheet tpl-${data.template}`}>
+        <header className={`a4-header tpl-${data.template}`}>
+          <h1>{data.fullName || 'Your Full Name'}</h1>
+          <p className="a4-role">{data.targetTitle || 'Target Role'}</p>
+          <div className="a4-contact">
+            {contactItems.join(' · ')}
+            {linkItems.length > 0 && (
+              <div className="a4-links">{linkItems.join(' · ')}</div>
+            )}
+          </div>
+        </header>
+
+        {isTech ? (
+          <div className="a4-tech-grid">
+            <aside className="a4-tech-sidebar">
+              <section className="a4-sec">
+                <h3>SKILLS</h3>
+                <div className="a4-skills-wrap">
+                  {data.skills.map(skill => (
+                    <span className="a4-skill-pill" key={skill}>
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </section>
+
+              {data.enabledOptional.certifications &&
+                data.certifications.length > 0 && (
+                  <section className="a4-sec">
+                    <h3>CERTIFICATIONS</h3>
+                    <ul>
+                      {data.certifications.map((c, i) => (
+                        <li key={i}>{c}</li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+              {data.enabledOptional.languages && data.languages.length > 0 && (
+                <section className="a4-sec">
+                  <h3>LANGUAGES</h3>
+                  <p>{data.languages.join(', ')}</p>
+                </section>
+              )}
+            </aside>
+
+            <div className="a4-tech-main">
+              {data.summary.trim() && (
+                <section className="a4-sec">
+                  <h3>PROFESSIONAL SUMMARY</h3>
+                  <p>{data.summary}</p>
+                </section>
+              )}
+
+              {renderExperienceSection()}
+              {renderProjectsSection()}
+              {renderEducationSection()}
+
+              {data.enabledOptional.achievements &&
+                data.achievements.length > 0 && (
+                  <section className="a4-sec">
+                    <h3>ACHIEVEMENTS</h3>
+                    <ul>
+                      {data.achievements.map((a, i) => (
+                        <li key={i}>{a}</li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+              {data.enabledOptional.extracurricular &&
+                data.extracurricular.length > 0 && (
+                  <section className="a4-sec">
+                    <h3>EXTRACURRICULAR</h3>
+                    <ul>
+                      {data.extracurricular.map((ex, i) => (
+                        <li key={i}>{ex}</li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+              {data.enabledOptional.hobbies && data.hobbies.length > 0 && (
+                <section className="a4-sec">
+                  <h3>INTERESTS</h3>
+                  <p>{data.hobbies.join(' · ')}</p>
+                </section>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="a4-single-body">
+            {data.summary.trim() && (
+              <section className="a4-sec">
+                <h3>PROFESSIONAL SUMMARY</h3>
+                <p>{data.summary}</p>
+              </section>
+            )}
+
+            {data.skills.length > 0 && (
+              <section className="a4-sec">
+                <h3>TECHNICAL SKILLS</h3>
+                <div className="a4-skills-wrap">
+                  {data.skills.map(skill => (
+                    <span className="a4-skill-pill" key={skill}>
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {renderExperienceSection()}
+            {renderProjectsSection()}
+            {renderEducationSection()}
+
+            {data.enabledOptional.certifications &&
+              data.certifications.length > 0 && (
+                <section className="a4-sec">
+                  <h3>CERTIFICATIONS</h3>
+                  <ul>
+                    {data.certifications.map((c, i) => (
+                      <li key={i}>{c}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+            {data.enabledOptional.achievements &&
+              data.achievements.length > 0 && (
+                <section className="a4-sec">
+                  <h3>ACHIEVEMENTS</h3>
+                  <ul>
+                    {data.achievements.map((a, i) => (
+                      <li key={i}>{a}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+            {data.enabledOptional.extracurricular &&
+              data.extracurricular.length > 0 && (
+                <section className="a4-sec">
+                  <h3>EXTRACURRICULAR</h3>
+                  <ul>
+                    {data.extracurricular.map((ex, i) => (
+                      <li key={i}>{ex}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+            {data.enabledOptional.languages && data.languages.length > 0 && (
+              <section className="a4-sec">
+                <h3>LANGUAGES</h3>
+                <p>{data.languages.join(' · ')}</p>
+              </section>
+            )}
+
+            {data.enabledOptional.hobbies && data.hobbies.length > 0 && (
+              <section className="a4-sec">
+                <h3>INTERESTS</h3>
+                <p>{data.hobbies.join(' · ')}</p>
+              </section>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default A4ResumeSheet
