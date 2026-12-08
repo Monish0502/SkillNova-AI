@@ -1,75 +1,50 @@
-# React + TypeScript + Vite
+# SkillNova AI
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Build Your Skills. Shape Your Future.**
 
-Currently, two official plugins are available:
+SkillNova AI is an AI-powered career development web application for students and recruiters, built with React, TypeScript, and Vite.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Key Features
 
-## React Compiler
+- **Authentication & Demo Mode**: Persistent registration/login, Student & Recruiter account modes, and one-click Demo Student / Demo Recruiter access.
+- **Interactive Student Dashboard**: Live KPI tracking (Profile Completion %, Skills Added, ATS Resume Score, Job Matches), skill proficiency bars, recommended opportunities, and activity notifications.
+- **My Skills Tracker**: Add skills, adjust proficiency levels (`Beginner`, `Intermediate`, `Advanced`), filter skills, and quick-add popular tech skills.
+- **ATS Resume Checker & Score Booster**:
+  - Upload PDF resumes (persisted in IndexedDB) or paste resume text.
+  - Benchmark ATS scores (0–100) against real-time job and internship opportunities.
+  - Guided **ATS Score Booster** to inject missing skills, convert strengths into measurable action-verb bullets, and generate opportunity-tailored summaries.
+  - Export boosted resumes in **A4** format (**PDF**, **PNG Image**, or **`.TXT`**).
+- **A4 Resume Builder (`Build Resume`)**:
+  - Auto-populates from your logged-in profile and skills.
+  - Choose from **4 professional A4 templates** (*Classic Executive*, *Modern Indigo*, *Minimalist Clean*, *Tech Two-Column*).
+  - Clearly distinguishes **Required** sections from toggleable **Optional** sections (Links, Experience, Certifications, Achievements, Extracurricular, Languages, Hobbies).
+  - Live side-by-side A4 preview, real-time ATS score, and export to **A4 PDF**, **A4 PNG Image**, and **`.TXT`**.
+- **AI Career Guide**: Weighted career matching across 8 tech/design/data career paths, interactive milestone roadmaps, salary & demand insights, and an interactive Career Advisor Q&A assistant.
+- **Real-Time Internships & Jobs**: Live job & internship feed synced from **Remotive**, **Arbeitnow**, and **Jobicy** with skill-match % scoring, bookmarking, application tracking, and a Recruiter Studio for posting roles.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech Stack
 
-## Expanding the ESLint configuration
+- React 19 + TypeScript 6
+- Vite 8
+- Browser `localStorage` & `IndexedDB` persistence + HTML5 Canvas A4 PNG & print-to-PDF export
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Local Development
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+On Windows PowerShell (if `npm` execution policy restricts `npm.ps1`):
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```powershell
+npm.cmd install
+npm.cmd run dev
+```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Production Build & Lint
 
+```bash
+npm run build
+npm run lint
 ```
