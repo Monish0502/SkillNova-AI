@@ -2,6 +2,8 @@
 
 **Build Your Skills. Shape Your Future.**
 
+🌐 **Live App:** https://monish0502.github.io/SkillNova-AI/
+
 SkillNova AI is an AI-powered career development web application for students and recruiters, built with React, TypeScript, and Vite.
 
 ## Key Features
