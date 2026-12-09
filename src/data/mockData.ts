@@ -1,4 +1,4 @@
-import type { CareerPath, Job, Skill } from '../types'
+import type { CareerPath, Job } from '../types'
 
 export const SUGGESTED_SKILLS: string[] = [
   'HTML',
@@ -251,13 +251,4 @@ export const DEFAULT_JOBS: Job[] = [
       'Assist in containerizing microservices with Docker, managing AWS deployments, and automating release pipelines.',
     skills: ['Docker', 'AWS', 'Git', 'Python'],
   },
-]
-
-export const DEMO_SKILLS: Skill[] = [
-  { id: 1001, name: 'HTML', level: 'Advanced' },
-  { id: 1002, name: 'CSS', level: 'Advanced' },
-  { id: 1003, name: 'JavaScript', level: 'Intermediate' },
-  { id: 1004, name: 'React', level: 'Intermediate' },
-  { id: 1005, name: 'Python', level: 'Intermediate' },
-  { id: 1006, name: 'SQL', level: 'Beginner' },
 ]

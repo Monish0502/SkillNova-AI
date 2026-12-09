@@ -42,14 +42,14 @@ function StudentProfile({ profile: initialProfile, onSaveProfile }: StudentProfi
     }
 
     onSaveProfile(profile)
-    setMessage('Profile saved and synced to your dashboard!')
+    setMessage('Profile saved and synced to your dashboard & resume builder!')
   }
 
   return (
     <form className="profile-page" onSubmit={handleSave} noValidate>
       <div className="profile-heading">
         <h2>My Profile</h2>
-        <p>Manage your personal, academic, and career information.</p>
+        <p>Enter your real personal, academic, language, and career details. Placeholders show examples only.</p>
       </div>
 
       <div className="profile-completion-card">
@@ -84,7 +84,7 @@ function StudentProfile({ profile: initialProfile, onSaveProfile }: StudentProfi
               name="name"
               value={profile.name}
               onChange={handleChange}
-              placeholder="Enter your name"
+              placeholder="e.g. Aarav Sharma"
             />
           </div>
 
@@ -96,7 +96,7 @@ function StudentProfile({ profile: initialProfile, onSaveProfile }: StudentProfi
               type="email"
               value={profile.email}
               onChange={handleChange}
-              placeholder="Enter your email"
+              placeholder="e.g. you@example.com"
             />
           </div>
 
@@ -107,7 +107,7 @@ function StudentProfile({ profile: initialProfile, onSaveProfile }: StudentProfi
               name="phone"
               value={profile.phone}
               onChange={handleChange}
-              placeholder="Enter phone number"
+              placeholder="e.g. +91 98765 43210"
             />
           </div>
 
@@ -122,7 +122,7 @@ function StudentProfile({ profile: initialProfile, onSaveProfile }: StudentProfi
             />
           </div>
 
-          <div className="full-width">
+          <div>
             <label htmlFor="prof-location">Location</label>
             <input
               id="prof-location"
@@ -130,6 +130,17 @@ function StudentProfile({ profile: initialProfile, onSaveProfile }: StudentProfi
               value={profile.location}
               onChange={handleChange}
               placeholder="e.g. Chennai, India"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="prof-languages">Languages Known</label>
+            <input
+              id="prof-languages"
+              name="languages"
+              value={profile.languages}
+              onChange={handleChange}
+              placeholder="e.g. English, Tamil, Hindi"
             />
           </div>
         </div>
@@ -140,38 +151,39 @@ function StudentProfile({ profile: initialProfile, onSaveProfile }: StudentProfi
 
         <div className="profile-form-grid">
           <div className="full-width">
-            <label htmlFor="prof-college">College Name</label>
+            <label htmlFor="prof-college">College / University Name</label>
             <input
               id="prof-college"
               name="college"
               value={profile.college}
               onChange={handleChange}
-              placeholder="Enter college name"
+              placeholder="e.g. Anna University / SRM Institute"
             />
           </div>
 
           <div>
             <label htmlFor="prof-degree">Degree</label>
             <select id="prof-degree" name="degree" value={profile.degree} onChange={handleChange}>
-              <option>BCA</option>
-              <option>B.Sc</option>
-              <option>B.Com</option>
-              <option>B.E</option>
-              <option>B.Tech</option>
-              <option>MCA</option>
-              <option>MBA</option>
-              <option>Other</option>
+              <option value="">Select degree (e.g. BCA, B.Tech)</option>
+              <option value="BCA">BCA</option>
+              <option value="B.Sc">B.Sc</option>
+              <option value="B.Com">B.Com</option>
+              <option value="B.E">B.E</option>
+              <option value="B.Tech">B.Tech</option>
+              <option value="MCA">MCA</option>
+              <option value="MBA">MBA</option>
+              <option value="Other">Other</option>
             </select>
           </div>
 
           <div>
-            <label htmlFor="prof-department">Department</label>
+            <label htmlFor="prof-department">Department / Major</label>
             <input
               id="prof-department"
               name="department"
               value={profile.department}
               onChange={handleChange}
-              placeholder="Enter department"
+              placeholder="e.g. Computer Applications"
             />
           </div>
 
@@ -189,17 +201,17 @@ function StudentProfile({ profile: initialProfile, onSaveProfile }: StudentProfi
       </div>
 
       <div className="profile-card">
-        <h3>Career Information</h3>
+        <h3>Career Preferences</h3>
 
         <div className="profile-form-grid">
           <div>
-            <label htmlFor="prof-role">Preferred Job Role</label>
+            <label htmlFor="prof-role">Interested Job Role</label>
             <input
               id="prof-role"
               name="jobRole"
               value={profile.jobRole}
               onChange={handleChange}
-              placeholder="e.g. Frontend Developer"
+              placeholder="e.g. Frontend Developer, Data Analyst"
             />
           </div>
 
@@ -211,20 +223,21 @@ function StudentProfile({ profile: initialProfile, onSaveProfile }: StudentProfi
               value={profile.experience}
               onChange={handleChange}
             >
-              <option>Fresher</option>
-              <option>Intern</option>
-              <option>Experienced</option>
+              <option value="">Select experience level (e.g. Fresher)</option>
+              <option value="Fresher">Fresher</option>
+              <option value="Intern">Intern</option>
+              <option value="Experienced">Experienced</option>
             </select>
           </div>
 
           <div className="full-width">
-            <label htmlFor="prof-obj">Career Objective</label>
+            <label htmlFor="prof-obj">Career Objective / Bio</label>
             <textarea
               id="prof-obj"
               name="objective"
               value={profile.objective}
               onChange={handleChange}
-              placeholder="Write a short career objective..."
+              placeholder="e.g. Seeking a software internship where I can apply React and Python skills to build user-focused applications."
             />
           </div>
         </div>

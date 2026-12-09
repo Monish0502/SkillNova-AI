@@ -60,7 +60,7 @@ function Resume({
   const [targetJobId, setTargetJobId] = useState<string>(jobs[0] ? String(jobs[0].id) : '')
   const [selectedStrength, setSelectedStrength] = useState<StrengthArea>(STRENGTH_AREAS[0])
   const [selectedBoosterSkill, setSelectedBoosterSkill] = useState<string>(
-    skills[0]?.name || jobs[0]?.skills[0] || 'React'
+    skills[0]?.name || ''
   )
 
   useEffect(() => {

@@ -357,18 +357,22 @@ export function generateTailoredSummary(
 ): string {
   const degreePart = [profile.degree, profile.department].filter(Boolean).join(' in ')
   const collegePart = profile.college ? ` at ${profile.college}` : ''
-  const expPart = profile.experience || 'Fresher'
-  const topSkills =
-    userSkills.length > 0
-      ? userSkills
-          .slice(0, 5)
-          .map(s => s.name)
-          .join(', ')
-      : targetJob?.skills.slice(0, 4).join(', ') || 'HTML, CSS, JavaScript, React'
-  const targetTitle = targetJob?.title || profile.jobRole || 'Software Developer'
-  const companySuffix = targetJob ? ` targeting opportunities like ${targetJob.title} at ${targetJob.company}` : ''
+  const expPart = profile.experience || 'motivated'
+  const topSkills = userSkills
+    .slice(0, 5)
+    .map(s => s.name)
+    .join(', ')
+  const targetTitle = targetJob?.title || profile.jobRole || ''
+  const companySuffix = targetJob
+    ? ` targeting ${targetJob.title} at ${targetJob.company}`
+    : targetTitle
+      ? ` focused on ${targetTitle} roles`
+      : ''
 
-  return `Summary: Motivated ${expPart} ${degreePart || 'computer science'} candidate${collegePart} specializing in ${strength}, ${companySuffix ? companySuffix.trim() : `focused on ${targetTitle} roles`}. Skilled in ${topSkills}, with hands-on project experience building measurable, user-focused solutions.`
+  const skillsClause = topSkills ? ` Skilled in ${topSkills},` : ''
+  const eduClause = degreePart ? `${degreePart} candidate` : 'candidate'
+
+  return `Summary: ${expPart.charAt(0).toUpperCase() + expPart.slice(1)} ${eduClause}${collegePart} specializing in ${strength}${companySuffix}.${skillsClause} building measurable, user-focused solutions.`
 }
 
 export function insertContactHeaderIntoResume(
@@ -376,19 +380,22 @@ export function insertContactHeaderIntoResume(
   profile: StudentProfileData
 ): string {
   const headerParts = [
-    profile.name.trim() || 'Candidate Name',
-    profile.email.trim() || 'candidate@email.com',
-    profile.phone.trim() || '+91 98765 43210',
-    profile.location.trim() || 'Remote / India',
-    'github.com/your-profile | linkedin.com/in/your-profile',
-  ]
-  const headerBlock = `${headerParts.join(' | ')}\n\n`
+    profile.name.trim(),
+    profile.email.trim(),
+    profile.phone.trim(),
+    profile.location.trim(),
+  ].filter(Boolean)
+
+  const headerLine = headerParts.length > 0 ? `${headerParts.join(' | ')}\n\n` : ''
+  const eduParts = [profile.degree, profile.department, profile.college, profile.graduation]
+    .map(v => v.trim())
+    .filter(Boolean)
+  const eduLine = eduParts.length > 0 ? `Education: ${eduParts.join(', ')}\n\n` : ''
+
   if (!currentText.trim()) {
-    return `${headerBlock}Education: ${profile.degree} ${profile.department}, ${
-      profile.college || 'University'
-    } (${profile.graduation})`
+    return `${headerLine}${eduLine}`.trim()
   }
-  return `${headerBlock}${currentText.trim()}`
+  return `${headerLine}${currentText.trim()}`
 }
 
 export function appendSkillsToResumeText(currentText: string, skillsToAdd: string[]): string {

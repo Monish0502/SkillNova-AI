@@ -25,6 +25,7 @@ export type UserAccount = {
   id: string
   name: string
   email: string
+  phone: string
   password: string
   role: UserRole
   createdAt: string
@@ -34,6 +35,7 @@ export type SessionUser = {
   id: string
   name: string
   email: string
+  phone: string
   role: UserRole
 }
 
@@ -50,6 +52,7 @@ export type StudentProfileData = {
   objective: string
   jobRole: string
   experience: string
+  languages: string
 }
 
 export type ResumeBreakdown = {

@@ -120,7 +120,7 @@ function Skills({ skills, onUpdateSkills }: SkillsProps) {
 
         {availableSuggestions.length > 0 && (
           <div className="suggested-skills-wrap">
-            <span>Quick add popular skills:</span>
+            <span>Example skills (click any skill you know to add):</span>
             <div className="suggested-chips">
               {availableSuggestions.slice(0, 12).map(item => (
                 <button

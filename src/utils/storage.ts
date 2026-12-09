@@ -35,12 +35,13 @@ export const DEFAULT_PROFILE: StudentProfileData = {
   dob: '',
   location: '',
   college: '',
-  degree: 'BCA',
-  department: 'Computer Applications',
-  graduation: '2027',
+  degree: '',
+  department: '',
+  graduation: '',
   objective: '',
   jobRole: '',
-  experience: 'Fresher',
+  experience: '',
+  languages: '',
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -111,6 +112,8 @@ export function calculateProfileCompletion(profile: StudentProfileData): {
     { label: 'Department', filled: Boolean(profile.department.trim()) },
     { label: 'Graduation Year', filled: Boolean(profile.graduation.trim()) },
     { label: 'Preferred Job Role', filled: Boolean(profile.jobRole.trim()) },
+    { label: 'Experience Level', filled: Boolean(profile.experience.trim()) },
+    { label: 'Languages Known', filled: Boolean(profile.languages.trim()) },
     { label: 'Career Objective', filled: Boolean(profile.objective.trim()) },
   ]
 
@@ -190,47 +193,39 @@ export function buildDefaultResumeBuilderData(
     ? summaryLine.replace(/^summary\s*:\s*/i, '').trim()
     : profile.objective.trim()
 
-  const defaultSummary =
-    parsedSummary ||
-    `Motivated ${profile.experience || 'Fresher'} ${profile.degree} ${
-      profile.department
-    } candidate${profile.college ? ` at ${profile.college}` : ''} targeting ${
-      profile.jobRole || 'Software Developer'
-    } roles.${
-      skillNames.length > 0
-        ? ` Proficient in ${skillNames.slice(0, 5).join(', ')}.`
-        : ''
-    }`
+  const parsedLanguages = profile.languages
+    .split(/[,|]+/)
+    .map(l => l.trim())
+    .filter(Boolean)
 
   return {
     template: 'modern',
-    fullName: profile.name.trim() || 'Your Full Name',
-    targetTitle: profile.jobRole.trim() || 'Software Developer',
-    email: profile.email.trim() || 'you@example.com',
-    phone: profile.phone.trim() || '+91 98765 43210',
-    location: profile.location.trim() || 'India',
-    summary: defaultSummary,
-    college: profile.college.trim() || 'Your College / University',
-    degree: profile.degree || 'BCA',
-    department: profile.department || 'Computer Applications',
-    graduationYear: profile.graduation || '2027',
+    fullName: profile.name.trim(),
+    targetTitle: profile.jobRole.trim(),
+    email: profile.email.trim(),
+    phone: profile.phone.trim(),
+    location: profile.location.trim(),
+    summary: parsedSummary,
+    college: profile.college.trim(),
+    degree: profile.degree.trim(),
+    department: profile.department.trim(),
+    graduationYear: profile.graduation.trim(),
     gpa: '',
-    skills: skillNames.length > 0 ? skillNames : ['HTML', 'CSS', 'JavaScript', 'React'],
-    projects: [
-      {
-        id: 1,
-        title: 'SkillNova Portfolio & Career Tracker',
-        techStack: skillNames.slice(0, 4).join(', ') || 'React, TypeScript, CSS',
-        duration: '2026',
-        bullets:
-          bulletLines.length > 0
-            ? bulletLines.slice(0, 3)
-            : [
-                'Built a responsive web application with structured components and clean state management.',
-                'Implemented interactive skill tracking and automated feedback workflows improving usability by 30%.',
-              ],
-      },
-    ],
+    skills: skillNames,
+    projects:
+      bulletLines.length > 0
+        ? [
+            {
+              id: 1,
+              title: profile.jobRole.trim()
+                ? `${profile.jobRole.trim()} Project`
+                : 'Project Highlights',
+              techStack: skillNames.slice(0, 4).join(', '),
+              duration: profile.graduation.trim(),
+              bullets: bulletLines.slice(0, 4),
+            },
+          ]
+        : [],
     linkedin: '',
     github: '',
     portfolio: '',
@@ -238,7 +233,7 @@ export function buildDefaultResumeBuilderData(
     certifications: [],
     achievements: [],
     extracurricular: [],
-    languages: ['English'],
+    languages: parsedLanguages,
     hobbies: [],
     enabledOptional: {
       links: false,
@@ -246,7 +241,7 @@ export function buildDefaultResumeBuilderData(
       certifications: false,
       achievements: false,
       extracurricular: false,
-      languages: false,
+      languages: parsedLanguages.length > 0,
       hobbies: false,
     },
   }

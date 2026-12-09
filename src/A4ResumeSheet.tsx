@@ -60,28 +60,39 @@ function A4ResumeSheet({ data }: A4ResumeSheetProps) {
       </section>
     ) : null
 
-  const renderEducationSection = () => (
-    <section className="a4-sec">
-      <h3>EDUCATION</h3>
-      <div className="a4-entry-head">
-        <strong>
-          {data.degree}
-          {data.department ? ` in ${data.department}` : ''} — {data.college}
-        </strong>
-        <span>
-          {data.graduationYear}
-          {data.gpa ? ` · ${data.gpa}` : ''}
-        </span>
-      </div>
-    </section>
+  const hasEducation = Boolean(
+    data.degree.trim() ||
+      data.department.trim() ||
+      data.college.trim() ||
+      data.graduationYear.trim()
   )
+
+  const renderEducationSection = () =>
+    hasEducation ? (
+      <section className="a4-sec">
+        <h3>EDUCATION</h3>
+        <div className="a4-entry-head">
+          <strong>
+            {[
+              [data.degree, data.department].filter(Boolean).join(' in '),
+              data.college,
+            ]
+              .filter(Boolean)
+              .join(' — ')}
+          </strong>
+          <span>
+            {[data.graduationYear, data.gpa].filter(Boolean).join(' · ')}
+          </span>
+        </div>
+      </section>
+    ) : null
 
   return (
     <div className="a4-preview-frame">
       <div className={`a4-sheet tpl-${data.template}`}>
         <header className={`a4-header tpl-${data.template}`}>
-          <h1>{data.fullName || 'Your Full Name'}</h1>
-          <p className="a4-role">{data.targetTitle || 'Target Role'}</p>
+          <h1>{data.fullName || 'Your Name'}</h1>
+          {data.targetTitle && <p className="a4-role">{data.targetTitle}</p>}
           <div className="a4-contact">
             {contactItems.join(' · ')}
             {linkItems.length > 0 && (

@@ -6,7 +6,8 @@ SkillNova AI is an AI-powered career development web application for students an
 
 ## Key Features
 
-- **Authentication & Demo Mode**: Persistent registration/login, Student & Recruiter account modes, and one-click Demo Student / Demo Recruiter access.
+- **Real Account Authentication with OTP**: Register with Name, Email, Phone Number, Role (`Student` or `Recruiter`), and 6-digit OTP verification; sign in with Email/Phone OTP or Password.
+- **100% User-Entered Profile & Data**: Users enter their own phone number, academic details, languages, skills, interested job roles, projects, and certifications (placeholders show examples only).
 - **Interactive Student Dashboard**: Live KPI tracking (Profile Completion %, Skills Added, ATS Resume Score, Job Matches), skill proficiency bars, recommended opportunities, and activity notifications.
 - **My Skills Tracker**: Add skills, adjust proficiency levels (`Beginner`, `Intermediate`, `Advanced`), filter skills, and quick-add popular tech skills.
 - **ATS Resume Checker & Score Booster**:

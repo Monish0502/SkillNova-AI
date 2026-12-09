@@ -7,7 +7,6 @@ type SettingsProps = {
   settings: AppSettings
   onUpdateUser: (updated: SessionUser) => void
   onUpdateSettings: (settings: AppSettings) => void
-  onLoadDemoData: () => void
   onExportData: () => void
   onResetAllData: () => void
 }
@@ -17,11 +16,11 @@ function Settings({
   settings,
   onUpdateUser,
   onUpdateSettings,
-  onLoadDemoData,
   onExportData,
   onResetAllData,
 }: SettingsProps) {
   const [name, setName] = useState(user.name)
+  const [phone, setPhone] = useState(user.phone || '')
   const [role, setRole] = useState<UserRole>(user.role)
   const [statusMessage, setStatusMessage] = useState('')
   const [confirmReset, setConfirmReset] = useState(false)
@@ -33,6 +32,7 @@ function Settings({
     onUpdateUser({
       ...user,
       name: name.trim(),
+      phone: phone.trim(),
       role,
     })
     setStatusMessage('Account settings updated.')
@@ -48,7 +48,7 @@ function Settings({
     <div className="settings-page">
       <div className="settings-heading">
         <h2>Settings</h2>
-        <p>Manage your account preferences, notifications, and workspace data.</p>
+        <p>Manage your real account details, notifications, and workspace backup.</p>
       </div>
 
       {statusMessage && <div className="settings-banner">{statusMessage}</div>}
@@ -61,6 +61,7 @@ function Settings({
             <input
               id="set-name"
               type="text"
+              placeholder="e.g. Aarav Sharma"
               value={name}
               onChange={e => setName(e.target.value)}
             />
@@ -69,6 +70,17 @@ function Settings({
           <div>
             <label htmlFor="set-email">Email</label>
             <input id="set-email" type="email" value={user.email} disabled />
+          </div>
+
+          <div>
+            <label htmlFor="set-phone">Phone Number</label>
+            <input
+              id="set-phone"
+              type="tel"
+              placeholder="e.g. +91 98765 43210"
+              value={phone}
+              onChange={e => setPhone(e.target.value)}
+            />
           </div>
 
           <div>
@@ -131,23 +143,12 @@ function Settings({
       </div>
 
       <div className="settings-card">
-        <h3>Workspace Data &amp; Demo</h3>
+        <h3>Workspace Backup &amp; Reset</h3>
         <p className="settings-desc">
-          Populate sample student data to preview AI matching, export a JSON backup, or reset your local workspace.
+          Export your profile, skills, resume, and applications as a JSON backup, or reset all local browser data.
         </p>
 
         <div className="settings-data-actions">
-          <button
-            type="button"
-            className="settings-secondary-btn"
-            onClick={() => {
-              onLoadDemoData()
-              setStatusMessage('Sample student profile, skills, and resume analysis loaded!')
-            }}
-          >
-            Load Sample Data
-          </button>
-
           <button
             type="button"
             className="settings-secondary-btn"

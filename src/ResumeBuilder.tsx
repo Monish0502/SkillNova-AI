@@ -11,7 +11,6 @@ import type {
 import {
   STRENGTH_AREAS,
   analyzeResumeText,
-  generateStrengthBullet,
   generateTailoredSummary,
 } from './utils/resumeAnalyzer'
 import {
@@ -87,8 +86,16 @@ function ResumeBuilder({
       department: profile.department || data.department,
       graduationYear: profile.graduation || data.graduationYear,
       skills: Array.from(new Set([...data.skills, ...fresh.skills])),
+      languages: Array.from(new Set([...data.languages, ...fresh.languages])),
+      enabledOptional: {
+        ...data.enabledOptional,
+        languages:
+          data.enabledOptional.languages ||
+          data.languages.length > 0 ||
+          fresh.languages.length > 0,
+      },
     })
-    setFeedback('Synced your latest profile details and skills into the resume!')
+    setFeedback('Synced your latest profile details, languages, and skills into the resume!')
   }
 
   const handleAutoSummary = () => {
@@ -122,16 +129,10 @@ function ResumeBuilder({
       ...data.projects,
       {
         id: Date.now(),
-        title: 'New Project',
-        techStack: data.skills.slice(0, 3).join(', '),
-        duration: '2026',
-        bullets: [
-          generateStrengthBullet(
-            STRENGTH_AREAS[0],
-            data.skills[0] || 'React',
-            data.targetTitle
-          ).replace(/^•\s*/, ''),
-        ],
+        title: '',
+        techStack: '',
+        duration: '',
+        bullets: [''],
       },
     ])
   }
@@ -144,16 +145,10 @@ function ResumeBuilder({
         ...data.experiences,
         {
           id: Date.now(),
-          role: 'Software Engineering Intern',
-          company: 'Company Name',
-          duration: '3 Months',
-          bullets: [
-            generateStrengthBullet(
-              STRENGTH_AREAS[4],
-              data.skills[0] || 'Git',
-              data.targetTitle
-            ).replace(/^•\s*/, ''),
-          ],
+          role: '',
+          company: '',
+          duration: '',
+          bullets: [''],
         },
       ],
     })
@@ -289,7 +284,7 @@ function ResumeBuilder({
                 <input
                   value={data.fullName}
                   onChange={e => updateField('fullName', e.target.value)}
-                  placeholder="Your Full Name"
+                  placeholder="e.g. Aarav Sharma"
                 />
               </div>
               <div>
@@ -306,7 +301,7 @@ function ResumeBuilder({
                   type="email"
                   value={data.email}
                   onChange={e => updateField('email', e.target.value)}
-                  placeholder="you@example.com"
+                  placeholder="e.g. you@example.com"
                 />
               </div>
               <div>
@@ -314,7 +309,7 @@ function ResumeBuilder({
                 <input
                   value={data.phone}
                   onChange={e => updateField('phone', e.target.value)}
-                  placeholder="+91 98765 43210"
+                  placeholder="e.g. +91 98765 43210"
                 />
               </div>
               <div className="full-col">
@@ -322,7 +317,7 @@ function ResumeBuilder({
                 <input
                   value={data.location}
                   onChange={e => updateField('location', e.target.value)}
-                  placeholder="City, Country"
+                  placeholder="e.g. Chennai, India"
                 />
               </div>
             </div>
@@ -363,6 +358,7 @@ function ResumeBuilder({
                 <input
                   value={data.college}
                   onChange={e => updateField('college', e.target.value)}
+                  placeholder="e.g. Anna University / SRM Institute"
                 />
               </div>
               <div>
@@ -370,6 +366,7 @@ function ResumeBuilder({
                 <input
                   value={data.degree}
                   onChange={e => updateField('degree', e.target.value)}
+                  placeholder="e.g. BCA, B.Tech"
                 />
               </div>
               <div>
@@ -377,6 +374,7 @@ function ResumeBuilder({
                 <input
                   value={data.department}
                   onChange={e => updateField('department', e.target.value)}
+                  placeholder="e.g. Computer Applications"
                 />
               </div>
               <div>
@@ -384,6 +382,7 @@ function ResumeBuilder({
                 <input
                   value={data.graduationYear}
                   onChange={e => updateField('graduationYear', e.target.value)}
+                  placeholder="e.g. 2027"
                 />
               </div>
               <div>
@@ -455,11 +454,15 @@ function ResumeBuilder({
               </div>
             </div>
 
-            {data.projects.map((proj, pIdx) => (
-              <div className="sub-entry-box" key={proj.id}>
-                <div className="sub-entry-head">
-                  <strong>Project #{pIdx + 1}</strong>
-                  {data.projects.length > 1 && (
+            {data.projects.length === 0 ? (
+              <p className="empty-sub-hint">
+                No projects added yet. Click <strong>+ Add Project</strong> to enter your own project (Example: E-Commerce Web App using React &amp; SQL).
+              </p>
+            ) : (
+              data.projects.map((proj, pIdx) => (
+                <div className="sub-entry-box" key={proj.id}>
+                  <div className="sub-entry-head">
+                    <strong>Project #{pIdx + 1}</strong>
                     <button
                       type="button"
                       className="remove-sub-btn"
@@ -472,49 +475,50 @@ function ResumeBuilder({
                     >
                       Remove
                     </button>
-                  )}
-                </div>
+                  </div>
 
-                <div className="builder-grid-2">
-                  <input
-                    value={proj.title}
+                  <div className="builder-grid-2">
+                    <input
+                      value={proj.title}
+                      onChange={e => {
+                        const next = data.projects.map(p =>
+                          p.id === proj.id ? { ...p, title: e.target.value } : p
+                        )
+                        updateField('projects', next)
+                      }}
+                      placeholder="e.g. Task Manager Web App"
+                    />
+                    <input
+                      value={proj.techStack}
+                      onChange={e => {
+                        const next = data.projects.map(p =>
+                          p.id === proj.id ? { ...p, techStack: e.target.value } : p
+                        )
+                        updateField('projects', next)
+                      }}
+                      placeholder="e.g. React, Node.js, SQL"
+                    />
+                  </div>
+
+                  <label className="bullets-label">
+                    Achievement Bullets (1 per line — start with action verbs &amp; metrics):
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder="e.g. Built a responsive task dashboard with React, reducing manual tracking time by 30%."
+                    value={proj.bullets.join('\n')}
                     onChange={e => {
                       const next = data.projects.map(p =>
-                        p.id === proj.id ? { ...p, title: e.target.value } : p
+                        p.id === proj.id
+                          ? { ...p, bullets: e.target.value.split('\n') }
+                          : p
                       )
                       updateField('projects', next)
                     }}
-                    placeholder="Project Title"
-                  />
-                  <input
-                    value={proj.techStack}
-                    onChange={e => {
-                      const next = data.projects.map(p =>
-                        p.id === proj.id ? { ...p, techStack: e.target.value } : p
-                      )
-                      updateField('projects', next)
-                    }}
-                    placeholder="Tech Stack (React, Node.js)"
                   />
                 </div>
-
-                <label className="bullets-label">
-                  Achievement Bullets (1 per line — start with action verbs &amp; metrics):
-                </label>
-                <textarea
-                  rows={3}
-                  value={proj.bullets.join('\n')}
-                  onChange={e => {
-                    const next = data.projects.map(p =>
-                      p.id === proj.id
-                        ? { ...p, bullets: e.target.value.split('\n') }
-                        : p
-                    )
-                    updateField('projects', next)
-                  }}
-                />
-              </div>
-            ))}
+              ))
+            )}
           </div>
 
           {/* Optional Sections Panel */}
@@ -609,7 +613,7 @@ function ResumeBuilder({
                               )
                             )
                           }
-                          placeholder="Role"
+                          placeholder="e.g. Web Developer Intern"
                         />
                         <input
                           value={exp.company}
@@ -623,7 +627,7 @@ function ResumeBuilder({
                               )
                             )
                           }
-                          placeholder="Company"
+                          placeholder="e.g. TechNova Solutions"
                         />
                         <input
                           className="full-col"
@@ -638,11 +642,12 @@ function ResumeBuilder({
                               )
                             )
                           }
-                          placeholder="Duration (e.g. May 2026 – Jul 2026)"
+                          placeholder="e.g. May 2026 – Jul 2026"
                         />
                       </div>
                       <textarea
                         rows={2}
+                        placeholder="e.g. Developed 4 reusable React components and resolved 12 UI issues."
                         value={exp.bullets.join('\n')}
                         onChange={e =>
                           updateField(

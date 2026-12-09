@@ -367,6 +367,16 @@
   margin-top: 10px;
 }
 
+.empty-sub-hint {
+  color: #929db4;
+  font-size: 13px;
+  line-height: 1.5;
+  background: #0d1425;
+  border: 1px dashed #2e3b5c;
+  border-radius: 9px;
+  padding: 14px;
+}
+
 /* Optional Sections */
 .optional-note {
   color: #929db4;

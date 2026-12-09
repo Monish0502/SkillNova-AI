@@ -3,7 +3,6 @@ import './App.css'
 import Auth from './Auth'
 import CareerGuide from './CareerGuide'
 import Dashboard from './Dashboard'
-import { DEMO_SKILLS } from './data/mockData'
 import Jobs from './Jobs'
 import Resume from './Resume'
 import ResumeBuilder from './ResumeBuilder'
@@ -23,7 +22,6 @@ import type {
   StudentProfileData,
 } from './types'
 import { fetchLiveJobs } from './utils/liveJobsService'
-import { analyzeResumeText } from './utils/resumeAnalyzer'
 import {
   buildDefaultResumeBuilderData,
   buildNotifications,
@@ -242,46 +240,6 @@ function App() {
     saveSettings(next)
   }
 
-  const handleLoadDemoData = () => {
-    const demoProfile: StudentProfileData = {
-      name: session?.name || 'Aarav Sharma',
-      email: session?.email || 'aarav.student@skillnova.ai',
-      phone: '+91 98765 43210',
-      dob: '2005-06-15',
-      location: 'Chennai, India',
-      college: 'SRM Institute of Technology',
-      degree: 'BCA',
-      department: 'Computer Applications',
-      graduation: '2027',
-      jobRole: 'Frontend Developer',
-      experience: 'Fresher',
-      objective:
-        'Final-year BCA student skilled in React, TypeScript, and Python seeking an internship to build user-centric web products.',
-    }
-    const sampleResumeText =
-      'Aarav Sharma | aarav.student@skillnova.ai | +91 98765 43210 | github.com/aarav-dev | linkedin.com/in/aarav\n' +
-      'Education: BCA Computer Applications, SRM Institute of Technology (2027)\n' +
-      'Skills: HTML, CSS, JavaScript, React, TypeScript, Python, SQL, Git\n' +
-      'Projects: Built a responsive SkillNova AI dashboard using React and TypeScript, improving load speed by 35%. Engineered 4 REST API integrations and automated data workflows in Python.'
-    const analysis = analyzeResumeText(
-      sampleResumeText,
-      'Aarav_Sharma_Resume.pdf',
-      demoProfile,
-      DEMO_SKILLS
-    )
-    const demoResume: StoredResume = {
-      fileName: 'Aarav_Sharma_Resume.pdf',
-      fileSize: 148200,
-      uploadedAt: new Date().toISOString(),
-      extractedText: sampleResumeText,
-      analysis,
-    }
-
-    handleSaveProfile(demoProfile)
-    handleUpdateSkills(DEMO_SKILLS)
-    handleUpdateResume(demoResume)
-  }
-
   const handleExportData = () => {
     const payload = {
       exportedAt: new Date().toISOString(),
@@ -428,7 +386,6 @@ function App() {
             settings={settings}
             onUpdateUser={handleUpdateUser}
             onUpdateSettings={handleUpdateSettings}
-            onLoadDemoData={handleLoadDemoData}
             onExportData={handleExportData}
             onResetAllData={handleResetAllData}
           />

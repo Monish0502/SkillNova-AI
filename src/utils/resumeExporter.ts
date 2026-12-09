@@ -58,10 +58,7 @@ export function parseResumeTextToBuilderData(
   const summaryLine = lines.find(l => /^summary\s*:/i.test(l) || /^objective\s*:/i.test(l))
   const summary = summaryLine
     ? summaryLine.replace(/^(summary|objective)\s*:\s*/i, '').trim()
-    : profile.objective.trim() ||
-      `Motivated ${profile.experience || 'Fresher'} ${profile.degree} candidate skilled in ${
-        skills.slice(0, 5).map(s => s.name).join(', ') || 'modern software engineering'
-      }, seeking ${profile.jobRole || 'Software Developer'} opportunities.`
+    : profile.objective.trim()
 
   // Skills extraction
   const skillsLine = lines.find(l => /^skills\s*:/i.test(l))
@@ -101,34 +98,39 @@ export function parseResumeTextToBuilderData(
           )
           .slice(0, 4)
 
+  const parsedLanguages = profile.languages
+    .split(/[,|]+/)
+    .map(l => l.trim())
+    .filter(Boolean)
+
   return {
     template,
-    fullName: profile.name.trim() || 'Candidate Name',
-    targetTitle: profile.jobRole.trim() || 'Software Developer',
-    email: emailMatch?.[0] || profile.email.trim() || 'candidate@email.com',
-    phone: phoneMatch?.[0]?.trim() || profile.phone.trim() || '+91 98765 43210',
-    location: profile.location.trim() || 'India',
+    fullName: profile.name.trim(),
+    targetTitle: profile.jobRole.trim(),
+    email: emailMatch?.[0] || profile.email.trim(),
+    phone: phoneMatch?.[0]?.trim() || profile.phone.trim(),
+    location: profile.location.trim(),
     summary,
-    college: parsedCollege || 'College / University',
-    degree: profile.degree || 'BCA',
-    department: profile.department || 'Computer Applications',
-    graduationYear: profile.graduation || '2027',
+    college: parsedCollege,
+    degree: profile.degree.trim(),
+    department: profile.department.trim(),
+    graduationYear: profile.graduation.trim(),
     gpa: '',
-    skills: mergedSkills.length > 0 ? mergedSkills : ['HTML', 'CSS', 'JavaScript'],
-    projects: [
-      {
-        id: 1,
-        title: `${profile.jobRole.trim() || 'Key'} Projects & Highlights`,
-        techStack: mergedSkills.slice(0, 4).join(', '),
-        duration: profile.graduation || '2026',
-        bullets:
-          fallbackBullets.length > 0
-            ? fallbackBullets
-            : [
-                'Developed structured applications using modern frameworks and clean version control.',
-              ],
-      },
-    ],
+    skills: mergedSkills,
+    projects:
+      fallbackBullets.length > 0
+        ? [
+            {
+              id: 1,
+              title: profile.jobRole.trim()
+                ? `${profile.jobRole.trim()} Highlights`
+                : 'Project Highlights',
+              techStack: mergedSkills.slice(0, 4).join(', '),
+              duration: profile.graduation.trim(),
+              bullets: fallbackBullets,
+            },
+          ]
+        : [],
     linkedin: linkedinMatch?.[0] || '',
     github: githubMatch?.[0] || '',
     portfolio: '',
@@ -136,7 +138,7 @@ export function parseResumeTextToBuilderData(
     certifications: [],
     achievements: [],
     extracurricular: [],
-    languages: ['English'],
+    languages: parsedLanguages,
     hobbies: [],
     enabledOptional: {
       links: Boolean(githubMatch || linkedinMatch),
@@ -200,13 +202,24 @@ export function resumeDataToPlainText(data: ResumeBuilderData): string {
     sections.push(`PROJECTS\n${projText}`)
   }
 
-  sections.push(
-    `EDUCATION\n${data.degree}${data.department ? ` in ${data.department}` : ''} — ${
-      data.college
-    }${data.graduationYear ? ` (${data.graduationYear})` : ''}${
-      data.gpa ? ` · CGPA/Score: ${data.gpa}` : ''
-    }`
-  )
+  if (
+    data.degree.trim() ||
+    data.department.trim() ||
+    data.college.trim() ||
+    data.graduationYear.trim()
+  ) {
+    const eduTitle = [
+      [data.degree, data.department].filter(Boolean).join(' in '),
+      data.college,
+    ]
+      .filter(Boolean)
+      .join(' — ')
+    sections.push(
+      `EDUCATION\n${eduTitle}${data.graduationYear ? ` (${data.graduationYear})` : ''}${
+        data.gpa ? ` · CGPA/Score: ${data.gpa}` : ''
+      }`
+    )
+  }
 
   if (data.enabledOptional.certifications && data.certifications.length > 0) {
     sections.push(
@@ -375,19 +388,31 @@ export function exportResumeAsA4Pdf(data: ResumeBuilderData): void {
     </header>
   `
 
-  const educationHtml = `
+  const hasEducation = Boolean(
+    data.degree.trim() ||
+      data.department.trim() ||
+      data.college.trim() ||
+      data.graduationYear.trim()
+  )
+  const eduTitle = [
+    [data.degree, data.department].filter(Boolean).join(' in '),
+    data.college,
+  ]
+    .filter(Boolean)
+    .join(' — ')
+  const eduMeta = [data.graduationYear, data.gpa].filter(Boolean).join(' · ')
+
+  const educationHtml = hasEducation
+    ? `
     <section class="sec">
       <h2>EDUCATION</h2>
       <div class="entry-head">
-        <strong>${escapeHtml(data.degree)}${
-          data.department ? ` in ${escapeHtml(data.department)}` : ''
-        } — ${escapeHtml(data.college)}</strong>
-        <span>${escapeHtml(data.graduationYear)}${
-          data.gpa ? ` · ${escapeHtml(data.gpa)}` : ''
-        }</span>
+        <strong>${escapeHtml(eduTitle)}</strong>
+        <span>${escapeHtml(eduMeta)}</span>
       </div>
     </section>
   `
+    : ''
 
   const bodyHtml = isTech
     ? `<div class="tech-grid">
@@ -734,14 +759,27 @@ export function exportResumeAsPng(data: ResumeBuilderData): void {
       }
     }
 
-    drawSectionHeader('EDUCATION', mainX, mainW)
-    drawParagraph(
-      `${data.degree}${data.department ? ` in ${data.department}` : ''} — ${
-        data.college
-      } (${data.graduationYear})${data.gpa ? ` · ${data.gpa}` : ''}`,
-      mainX,
-      mainW
-    )
+    if (
+      data.degree.trim() ||
+      data.department.trim() ||
+      data.college.trim() ||
+      data.graduationYear.trim()
+    ) {
+      const eduText = [
+        [data.degree, data.department].filter(Boolean).join(' in '),
+        data.college,
+      ]
+        .filter(Boolean)
+        .join(' — ')
+      drawSectionHeader('EDUCATION', mainX, mainW)
+      drawParagraph(
+        `${eduText}${data.graduationYear ? ` (${data.graduationYear})` : ''}${
+          data.gpa ? ` · ${data.gpa}` : ''
+        }`,
+        mainX,
+        mainW
+      )
+    }
   } else {
     if (data.summary.trim()) {
       drawSectionHeader('PROFESSIONAL SUMMARY', marginX, contentW)
@@ -785,14 +823,27 @@ export function exportResumeAsPng(data: ResumeBuilderData): void {
       }
     }
 
-    drawSectionHeader('EDUCATION', marginX, contentW)
-    drawParagraph(
-      `${data.degree}${data.department ? ` in ${data.department}` : ''} — ${
-        data.college
-      } (${data.graduationYear})${data.gpa ? ` · CGPA/Score: ${data.gpa}` : ''}`,
-      marginX,
-      contentW
-    )
+    if (
+      data.degree.trim() ||
+      data.department.trim() ||
+      data.college.trim() ||
+      data.graduationYear.trim()
+    ) {
+      const eduText = [
+        [data.degree, data.department].filter(Boolean).join(' in '),
+        data.college,
+      ]
+        .filter(Boolean)
+        .join(' — ')
+      drawSectionHeader('EDUCATION', marginX, contentW)
+      drawParagraph(
+        `${eduText}${data.graduationYear ? ` (${data.graduationYear})` : ''}${
+          data.gpa ? ` · CGPA/Score: ${data.gpa}` : ''
+        }`,
+        marginX,
+        contentW
+      )
+    }
 
     if (data.enabledOptional.certifications && data.certifications.length > 0) {
       drawSectionHeader('CERTIFICATIONS', marginX, contentW)
