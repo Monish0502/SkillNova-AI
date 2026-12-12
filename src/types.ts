@@ -115,7 +115,15 @@ export type LiveJobsMeta = {
   error?: string
 }
 
-export type ResumeTemplateId = 'classic' | 'modern' | 'minimal' | 'tech'
+export type ResumeTemplateId =
+  | 'classic'
+  | 'modern'
+  | 'minimal'
+  | 'tech'
+  | 'editorial'
+  | 'emerald'
+  | 'mono'
+  | 'coral'
 
 export type ResumeProjectItem = {
   id: number
@@ -145,6 +153,7 @@ export type OptionalResumeSections = {
 
 export type ResumeBuilderData = {
   template: ResumeTemplateId
+  photo: string
   fullName: string
   targetTitle: string
   email: string
@@ -157,6 +166,8 @@ export type ResumeBuilderData = {
   graduationYear: string
   gpa: string
   skills: string[]
+  skillEvidence: Record<string, string>
+  skillEvidenceLinks: Record<string, string>
   projects: ResumeProjectItem[]
   linkedin: string
   github: string

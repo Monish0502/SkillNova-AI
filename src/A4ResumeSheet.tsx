@@ -12,6 +12,17 @@ function A4ResumeSheet({ data }: A4ResumeSheetProps) {
     : []
 
   const isTech = data.template === 'tech'
+  const getSkillLink = (skill: string) => data.skillEvidenceLinks?.[skill]?.trim() || ''
+  const renderSkill = (skill: string) => {
+    const rawLink = getSkillLink(skill)
+    const href = rawLink && (/^https?:\/\//i.test(rawLink) ? rawLink : `https://${rawLink}`)
+    return (
+      <span className="a4-skill-pill" key={skill}>
+        {skill}
+        {href && <a href={href} target="_blank" rel="noreferrer" aria-label={`Open proof link for ${skill}`}> ↗</a>}
+      </span>
+    )
+  }
 
   const renderExperienceSection = () =>
     data.enabledOptional.experience && data.experiences.length > 0 ? (
@@ -89,8 +100,9 @@ function A4ResumeSheet({ data }: A4ResumeSheetProps) {
 
   return (
     <div className="a4-preview-frame">
-      <div className={`a4-sheet tpl-${data.template}`}>
+      <div className={`a4-sheet tpl-${data.template}`} style={{ '--resume-accent': data.template === 'emerald' ? '#136b5b' : '#c4543e' } as React.CSSProperties}>
         <header className={`a4-header tpl-${data.template}`}>
+          {data.photo && <img className="a4-profile-photo" src={data.photo} alt="Profile" />}
           <h1>{data.fullName || 'Your Name'}</h1>
           {data.targetTitle && <p className="a4-role">{data.targetTitle}</p>}
           <div className="a4-contact">
@@ -107,11 +119,7 @@ function A4ResumeSheet({ data }: A4ResumeSheetProps) {
               <section className="a4-sec">
                 <h3>SKILLS</h3>
                 <div className="a4-skills-wrap">
-                  {data.skills.map(skill => (
-                    <span className="a4-skill-pill" key={skill}>
-                      {skill}
-                    </span>
-                  ))}
+                  {data.skills.map(renderSkill)}
                 </div>
               </section>
 
@@ -192,11 +200,7 @@ function A4ResumeSheet({ data }: A4ResumeSheetProps) {
               <section className="a4-sec">
                 <h3>TECHNICAL SKILLS</h3>
                 <div className="a4-skills-wrap">
-                  {data.skills.map(skill => (
-                    <span className="a4-skill-pill" key={skill}>
-                      {skill}
-                    </span>
-                  ))}
+                  {data.skills.map(renderSkill)}
                 </div>
               </section>
             )}

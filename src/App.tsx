@@ -57,7 +57,12 @@ function App() {
   const [resume, setResume] = useState<StoredResume | null>(() => getStoredResume())
   const [builderData, setBuilderData] = useState<ResumeBuilderData>(() => {
     const stored = getStoredResumeBuilder()
-    if (stored) return stored
+    if (stored) return {
+      ...stored,
+      photo: stored.photo ?? '',
+      skillEvidence: stored.skillEvidence ?? {},
+      skillEvidenceLinks: stored.skillEvidenceLinks ?? {},
+    }
     return buildDefaultResumeBuilderData(getProfile(), getSkills(), getStoredResume())
   })
   const [jobs, setJobs] = useState<Job[]>(() => getAllJobs())

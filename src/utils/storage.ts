@@ -200,6 +200,7 @@ export function buildDefaultResumeBuilderData(
 
   return {
     template: 'modern',
+    photo: '',
     fullName: profile.name.trim(),
     targetTitle: profile.jobRole.trim(),
     email: profile.email.trim(),
@@ -212,6 +213,8 @@ export function buildDefaultResumeBuilderData(
     graduationYear: profile.graduation.trim(),
     gpa: '',
     skills: skillNames,
+    skillEvidence: {},
+    skillEvidenceLinks: {},
     projects:
       bulletLines.length > 0
         ? [

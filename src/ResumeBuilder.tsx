@@ -17,10 +17,22 @@ import {
   RESUME_TEMPLATES,
   exportResumeAsA4Pdf,
   exportResumeAsPng,
+  exportResumeAsPortfolio,
   exportResumeAsTxt,
   resumeDataToPlainText,
 } from './utils/resumeExporter'
 import { buildDefaultResumeBuilderData } from './utils/storage'
+
+function bulletCoachNote(raw: string): string {
+  const text = raw.trim()
+  if (!text) return 'Start with what you did, then add the tool and result.'
+  const hasAction = /\b(built|created|designed|developed|improved|implemented|led|launched|automated|reduced|increased|delivered|analyzed|optimized|managed|resolved|shipped|organized)\b/i.test(text)
+  const hasOutcome = /\d|%|increased|reduced|improved|saved|delivered|grew|cut|raised|lowered|result/i.test(text)
+  if (hasAction && hasOutcome) return 'Strong: clear action and outcome.'
+  if (!hasAction && !hasOutcome) return 'Try: action verb + what you built + result. Add only results you can support.'
+  if (!hasAction) return 'Lead with your action, then keep the real result.'
+  return 'Good action verb. Add a concrete result or scale if you can verify it.'
+}
 
 type ResumeBuilderProps = {
   data: ResumeBuilderData
@@ -46,6 +58,7 @@ function ResumeBuilder({
   const [langInput, setLangInput] = useState('')
   const [hobbyInput, setHobbyInput] = useState('')
   const [feedback, setFeedback] = useState('')
+  const [jobDescription, setJobDescription] = useState('')
 
   const plainText = resumeDataToPlainText(data)
   const liveAnalysis = analyzeResumeText(
@@ -54,6 +67,36 @@ function ResumeBuilder({
     profile,
     skills
   )
+  const evidenceMap = data.skillEvidence ?? {}
+  const evidenceLinks = data.skillEvidenceLinks ?? {}
+  const evidenceOptions = [
+    ...data.projects.map(project => ({ value: `project:${project.id}`, label: `Project · ${project.title || 'Untitled project'}` })),
+    ...(data.enabledOptional.experience
+      ? data.experiences.map(experience => ({ value: `experience:${experience.id}`, label: `Experience · ${experience.role || 'Role'} at ${experience.company || 'Company'}` }))
+      : []),
+  ]
+  const mappedSkills = data.skills.filter(skill => evidenceOptions.some(option => option.value === evidenceMap[skill]))
+  const matchedSkills = data.skills.filter(skill => jobDescription.toLowerCase().includes(skill.toLowerCase()))
+  const notMatchedSkills = data.skills.filter(skill => !matchedSkills.includes(skill))
+  const fitScore = data.skills.length ? Math.round((matchedSkills.length / data.skills.length) * 100) : 0
+  const targetProjects = data.projects.filter(project => {
+    const projectText = `${project.title} ${project.techStack} ${project.bullets.join(' ')}`.toLowerCase()
+    return matchedSkills.some(skill => projectText.includes(skill.toLowerCase()))
+  })
+  const scanBullets = [
+    ...(data.enabledOptional.experience ? data.experiences.flatMap(item => item.bullets.filter(Boolean)) : []),
+    ...[...targetProjects, ...data.projects.filter(project => !targetProjects.includes(project))].flatMap(item => item.bullets.filter(Boolean)),
+  ].slice(0, 3)
+  const educationReady = Boolean(data.college.trim() && (data.degree.trim() || data.department.trim()))
+  const proofReady = data.projects.some(project => project.bullets.some(bullet => bullet.trim())) ||
+    (data.enabledOptional.experience && data.experiences.some(experience => experience.bullets.some(bullet => bullet.trim())))
+  const completionChecks = [
+    Boolean(data.fullName.trim()), Boolean(data.targetTitle.trim()), Boolean(data.email.trim()),
+    Boolean(data.phone.trim()), Boolean(data.location.trim()), Boolean(data.summary.trim()),
+    educationReady, data.skills.length > 0, proofReady,
+  ]
+  const completionPercent = Math.round(completionChecks.filter(Boolean).length / completionChecks.length * 100)
+  const jumpToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
   const updateField = <K extends keyof ResumeBuilderData>(
     key: K,
@@ -82,6 +125,7 @@ function ResumeBuilder({
       phone: profile.phone.trim() || data.phone,
       location: profile.location.trim() || data.location,
       college: profile.college.trim() || data.college,
+      photo: data.photo,
       degree: profile.degree || data.degree,
       department: profile.department || data.department,
       graduationYear: profile.graduation || data.graduationYear,
@@ -180,10 +224,10 @@ function ResumeBuilder({
     <div className="builder-page">
       <div className="builder-top-bar">
         <div>
-          <span className="builder-badge">✦ A4 RESUME BUILDER</span>
-          <h1>Build Your Professional A4 Resume</h1>
+          <span className="builder-badge">✦ SKILLNOVA RESUME STUDIO</span>
+          <h1>Shape your next opportunity.</h1>
           <p>
-            Auto-filled from your SkillNova profile. Essential sections are marked <strong>Required</strong>; extra sections are <strong>Optional</strong> so you only include what adds value.
+            Build a focused, evidence-backed resume. Your changes appear in the review preview and carry through to your downloads.
           </p>
         </div>
 
@@ -202,6 +246,22 @@ function ResumeBuilder({
         </div>
       </div>
 
+      <section className="studio-progress-panel" aria-label="Resume building progress">
+        <div className="studio-progress-top">
+          <div><span className="studio-overline">YOUR RESUME AT A GLANCE</span><h2>{completionPercent}% of core content added</h2></div>
+          <span className="studio-progress-caption">{completionChecks.filter(Boolean).length} of {completionChecks.length} essentials</span>
+        </div>
+        <div className="studio-progress-track"><span style={{ width: `${completionPercent}%` }} /></div>
+        <div className="studio-step-nav">
+          {[
+            { id: 'builder-contact', number: '01', title: 'Position', note: 'Contact & education', done: completionChecks.slice(0, 7).every(Boolean) },
+            { id: 'builder-evidence', number: '02', title: 'Prove it', note: 'Skills & experience', done: completionChecks[7] && proofReady },
+            { id: 'builder-preview', number: '03', title: 'Review', note: 'Recruiter preview', done: false },
+            { id: 'builder-download', number: '04', title: 'Export', note: 'Choose your format', done: false },
+          ].map(step => <button type="button" key={step.id} onClick={() => jumpToSection(step.id)} className={step.done ? 'complete' : ''}><span>{step.done ? '✓' : step.number}</span><strong>{step.title}</strong><small>{step.note}</small></button>)}
+        </div>
+      </section>
+
       {feedback && (
         <div className="builder-feedback">
           <span>{feedback}</span>
@@ -211,40 +271,48 @@ function ResumeBuilder({
         </div>
       )}
 
+      <section className="evidence-studio" id="builder-evidence">
+        <div className="evidence-studio-heading">
+          <span className="builder-badge">✦ EVIDENCE-FIRST TOOLS</span>
+          <h2>Make every claim earn its place</h2>
+          <p>Connect skills to real work and tailor the story to a role without adding claims you cannot support.</p>
+        </div>
+        <div className="evidence-tools-grid">
+          <article className="evidence-tool-card">
+            <div className="evidence-tool-title"><h3>Skill-to-proof map</h3><strong>{mappedSkills.length}/{data.skills.length} backed</strong></div>
+            <p>Link each skill to a project or experience that demonstrates it.</p>
+            {data.skills.length === 0 ? <small>Add skills to begin mapping evidence.</small> : data.skills.map(skill => (
+              <div className="evidence-map-row" key={skill}>
+                <span>{skill}</span>
+                <select aria-label={`Evidence for ${skill}`} value={evidenceMap[skill] || ''} onChange={event => updateField('skillEvidence', { ...evidenceMap, [skill]: event.target.value })}>
+                  <option value="">Choose proof…</option>
+                  {evidenceOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+                </select>
+                {evidenceMap[skill] && <input className="evidence-url-input" type="url" aria-label={`Proof link for ${skill}`} value={evidenceLinks[skill] || ''} onChange={event => updateField('skillEvidenceLinks', { ...evidenceLinks, [skill]: event.target.value })} placeholder="Optional proof link · GitHub, demo, certificate" />}
+              </div>
+            ))}
+            {data.skills.length > mappedSkills.length && <small className="evidence-note">Unmapped skills are fine, but evidence makes your resume more credible.</small>}
+          </article>
+
+          <article className="evidence-tool-card job-fit-tool">
+            <div className="evidence-tool-title"><h3>Target-role fit</h3><strong>{jobDescription.trim() ? `${fitScore}% skill overlap` : 'Live check'}</strong></div>
+            <p>Paste a job description to see which of your current skills it mentions.</p>
+            <textarea rows={5} value={jobDescription} onChange={event => setJobDescription(event.target.value)} placeholder="Paste the job description here…" />
+            {jobDescription.trim() && <div className="fit-result">
+              <span><b>Matched skills:</b> {matchedSkills.length ? matchedSkills.join(', ') : 'None of your listed skills appear yet.'}</span>
+              {notMatchedSkills.length > 0 && <span><b>Not mentioned:</b> {notMatchedSkills.join(', ')}</span>}
+              <small>Use only relevant skills you can demonstrate. This check does not add keywords to your resume.</small>
+              <div className="target-proof-preview"><b>Most relevant project proof</b>{targetProjects.length ? targetProjects.slice(0, 3).map(project => <span key={project.id}>{project.title || 'Untitled project'} · {project.techStack || 'Add tools'}<small>{project.bullets.find(Boolean) || 'Add a concrete contribution and result.'}</small></span>) : <small>No project currently connects to the matched skills. Add relevant tools or results to a project only when accurate.</small>}</div>
+            </div>}
+          </article>
+        </div>
+      </section>
+
       {/* Template Switcher */}
-      <section className="builder-templates-bar">
+      <section className="builder-templates-bar" id="builder-design">
         <div className="templates-bar-head">
-          <h2>Choose A4 Template ({RESUME_TEMPLATES.length} Professional Layouts)</h2>
-          <div className="builder-export-bar">
-            <button
-              type="button"
-              className="export-btn primary"
-              onClick={() => exportResumeAsA4Pdf(data)}
-            >
-              ⬇ A4 PDF
-            </button>
-            <button
-              type="button"
-              className="export-btn"
-              onClick={() => exportResumeAsPng(data)}
-            >
-              🖼 A4 Image (PNG)
-            </button>
-            <button
-              type="button"
-              className="export-btn"
-              onClick={() => exportResumeAsTxt(data)}
-            >
-              📄 .TXT
-            </button>
-            <button
-              type="button"
-              className="export-btn secondary"
-              onClick={handleSyncToAts}
-            >
-              ✓ Save to ATS Checker
-            </button>
-          </div>
+          <h2>Choose a resume design ({RESUME_TEMPLATES.length} professional templates)</h2>
+          <p className="template-selection-hint">Choose a layout first. Your live preview and downloads will use this design.</p>
         </div>
 
         <div className="template-cards-grid">
@@ -256,8 +324,9 @@ function ResumeBuilder({
               onClick={() => updateField('template', tpl.id)}
             >
               <span
-                className="tpl-swatch"
-                style={{ background: tpl.accent }}
+                className={`tpl-swatch tpl-swatch-${tpl.id}`}
+                style={{ '--template-accent': tpl.accent } as React.CSSProperties}
+                aria-hidden="true"
               />
               <div>
                 <strong>{tpl.name}</strong>
@@ -268,17 +337,31 @@ function ResumeBuilder({
         </div>
       </section>
 
-      {/* Split Editor + Live A4 Preview */}
+      {/* Resume editor, followed by the review preview */}
       <div className="builder-workspace">
         <div className="builder-form-col">
           {/* 1. Required: Contact */}
-          <div className="builder-card">
+          <div className="builder-card" id="builder-contact">
             <div className="section-label-row">
               <h3>1. Contact Header</h3>
               <span className="tag-required">Required</span>
             </div>
 
             <div className="builder-grid-2">
+              <div className="full-col">
+                <label htmlFor="resume-photo">Profile photo (optional)</label>
+                <input id="resume-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={e => {
+                  const file = e.target.files?.[0]
+                  if (!file) return
+                  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setFeedback('Choose a JPG, PNG, or WebP image.'); return }
+                  if (file.size > 2 * 1024 * 1024) { setFeedback('Choose an image under 2 MB.'); return }
+                  const reader = new FileReader()
+                  reader.onload = () => updateField('photo', String(reader.result || ''))
+                  reader.readAsDataURL(file)
+                }} />
+                {data.photo && <button type="button" className="builder-sync-btn" onClick={() => updateField('photo', '')}>Remove photo</button>}
+                <small>JPG, PNG or WebP · under 2 MB</small>
+              </div>
               <div>
                 <label>Full Name *</label>
                 <input
@@ -324,7 +407,7 @@ function ResumeBuilder({
           </div>
 
           {/* 2. Required: Summary */}
-          <div className="builder-card">
+          <div className="builder-card" id="builder-summary">
             <div className="section-label-row">
               <h3>2. Professional Summary</h3>
               <div className="section-right-actions">
@@ -347,7 +430,7 @@ function ResumeBuilder({
           </div>
 
           {/* 3. Required: Education */}
-          <div className="builder-card">
+          <div className="builder-card" id="builder-education">
             <div className="section-label-row">
               <h3>3. Education</h3>
               <span className="tag-required">Required</span>
@@ -397,7 +480,7 @@ function ResumeBuilder({
           </div>
 
           {/* 4. Required: Skills */}
-          <div className="builder-card">
+          <div className="builder-card" id="builder-skills">
             <div className="section-label-row">
               <h3>4. Technical Skills</h3>
               <span className="tag-required">Required</span>
@@ -439,7 +522,7 @@ function ResumeBuilder({
           </div>
 
           {/* 5. Required: Projects */}
-          <div className="builder-card">
+          <div className="builder-card" id="builder-projects">
             <div className="section-label-row">
               <h3>5. Projects</h3>
               <div className="section-right-actions">
@@ -478,6 +561,7 @@ function ResumeBuilder({
                   </div>
 
                   <div className="builder-grid-2">
+                    <label className="builder-field-label">Project name
                     <input
                       value={proj.title}
                       onChange={e => {
@@ -488,6 +572,8 @@ function ResumeBuilder({
                       }}
                       placeholder="e.g. Task Manager Web App"
                     />
+                    </label>
+                    <label className="builder-field-label">Tools and technologies
                     <input
                       value={proj.techStack}
                       onChange={e => {
@@ -498,6 +584,14 @@ function ResumeBuilder({
                       }}
                       placeholder="e.g. React, Node.js, SQL"
                     />
+                    </label>
+                    <label className="builder-field-label">Dates / duration
+                      <input
+                        value={proj.duration}
+                        onChange={e => updateField('projects', data.projects.map(project => project.id === proj.id ? { ...project, duration: e.target.value } : project))}
+                        placeholder="e.g. Jan 2026 – Mar 2026"
+                      />
+                    </label>
                   </div>
 
                   <label className="bullets-label">
@@ -516,6 +610,9 @@ function ResumeBuilder({
                       updateField('projects', next)
                     }}
                   />
+                  <ul className="impact-coach-notes" aria-label="Impact writing feedback">
+                    {proj.bullets.slice(0, 3).map((bullet, index) => <li key={index}>{bulletCoachNote(bullet)}</li>)}
+                  </ul>
                 </div>
               ))
             )}
@@ -660,6 +757,9 @@ function ResumeBuilder({
                           )
                         }
                       />
+                      <ul className="impact-coach-notes" aria-label="Impact writing feedback">
+                        {exp.bullets.slice(0, 3).map((bullet, index) => <li key={index}>{bulletCoachNote(bullet)}</li>)}
+                      </ul>
                     </div>
                   ))}
                   <button
@@ -931,14 +1031,36 @@ function ResumeBuilder({
         </div>
 
         {/* Live A4 Preview Column */}
-        <div className="builder-preview-col">
+        <div className="builder-preview-col" id="builder-preview">
           <div className="preview-sticky-header">
             <span>Live A4 Preview (210 × 297 mm)</span>
             <small>Template: {RESUME_TEMPLATES.find(t => t.id === data.template)?.name}</small>
           </div>
+          <section className="recruiter-scan-card">
+            <div className="recruiter-scan-kicker"><span>10-SECOND RECRUITER SCAN</span><strong>{mappedSkills.length} skills backed by work</strong></div>
+            <h2>{data.fullName || 'Your name'} <span>{data.targetTitle || 'Target role'}</span></h2>
+            {data.summary && <p>{data.summary.length > 180 ? `${data.summary.slice(0, 177).trim()}…` : data.summary}</p>}
+            <div className="scan-skill-list">{mappedSkills.slice(0, 6).map(skill => evidenceLinks[skill] ? <a key={skill} href={/^https?:\/\//i.test(evidenceLinks[skill]) ? evidenceLinks[skill] : `https://${evidenceLinks[skill]}`} target="_blank" rel="noreferrer">✓ {skill} ↗</a> : <span key={skill}>✓ {skill}</span>)}{mappedSkills.length === 0 && <small>Map a skill to a project or experience to show proof here.</small>}</div>
+            {scanBullets.length > 0 && <ul>{scanBullets.map((bullet, index) => <li key={index}>{bullet}</li>)}</ul>}
+          </section>
           <A4ResumeSheet data={data} />
         </div>
       </div>
+
+      <section className="builder-download-section" id="builder-download">
+        <div>
+          <span className="builder-badge">FINAL STEP</span>
+          <h2>Review complete? Download your resume</h2>
+          <p>Check the preview above, then choose the format you want to save or share.</p>
+        </div>
+        <div className="builder-export-bar">
+          <button type="button" className="export-btn primary" onClick={() => exportResumeAsA4Pdf(data)}>⬇ Download A4 PDF</button>
+          <button type="button" className="export-btn" onClick={() => exportResumeAsPng(data)}>🖼 Download PNG</button>
+          <button type="button" className="export-btn" onClick={() => exportResumeAsTxt(data)}>📄 Download TXT</button>
+          <button type="button" className="export-btn" onClick={() => exportResumeAsPortfolio(data)}>↗ Shareable Portfolio HTML</button>
+          <button type="button" className="export-btn secondary" onClick={handleSyncToAts}>✓ Save to ATS Checker</button>
+        </div>
+      </section>
     </div>
   )
 }
