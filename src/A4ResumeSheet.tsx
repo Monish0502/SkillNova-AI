@@ -24,15 +24,20 @@ function A4ResumeSheet({ data }: A4ResumeSheetProps) {
     )
   }
 
+  const experienceEntries = data.experiences.filter(exp =>
+    exp.role.trim() || exp.company.trim() || exp.duration.trim() || exp.bullets.some(bullet => bullet.trim())
+  )
+  const projectEntries = data.projects.filter(project => project.title.trim())
+
   const renderExperienceSection = () =>
-    data.enabledOptional.experience && data.experiences.length > 0 ? (
+    data.enabledOptional.experience && experienceEntries.length > 0 ? (
       <section className="a4-sec">
         <h3>EXPERIENCE</h3>
-        {data.experiences.map(exp => (
+        {experienceEntries.map(exp => (
           <div className="a4-entry" key={exp.id}>
             <div className="a4-entry-head">
               <strong>
-                {exp.role || 'Role'} · {exp.company || 'Company'}
+                {[exp.role, exp.company].filter(Boolean).join(' · ')}
               </strong>
               <span>{exp.duration}</span>
             </div>
@@ -47,14 +52,14 @@ function A4ResumeSheet({ data }: A4ResumeSheetProps) {
     ) : null
 
   const renderProjectsSection = () =>
-    data.projects.length > 0 ? (
+    projectEntries.length > 0 ? (
       <section className="a4-sec">
         <h3>PROJECTS</h3>
-        {data.projects.map(proj => (
+        {projectEntries.map(proj => (
           <div className="a4-entry" key={proj.id}>
             <div className="a4-entry-head">
               <strong>
-                {proj.title || 'Project Title'}
+                {proj.title}
                 {proj.techStack && (
                   <span className="a4-stack"> | {proj.techStack}</span>
                 )}
@@ -151,9 +156,9 @@ function A4ResumeSheet({ data }: A4ResumeSheetProps) {
                 </section>
               )}
 
+              {renderEducationSection()}
               {renderExperienceSection()}
               {renderProjectsSection()}
-              {renderEducationSection()}
 
               {data.enabledOptional.achievements &&
                 data.achievements.length > 0 && (
@@ -196,6 +201,10 @@ function A4ResumeSheet({ data }: A4ResumeSheetProps) {
               </section>
             )}
 
+            {renderEducationSection()}
+            {renderExperienceSection()}
+            {renderProjectsSection()}
+
             {data.skills.length > 0 && (
               <section className="a4-sec">
                 <h3>TECHNICAL SKILLS</h3>
@@ -204,10 +213,6 @@ function A4ResumeSheet({ data }: A4ResumeSheetProps) {
                 </div>
               </section>
             )}
-
-            {renderExperienceSection()}
-            {renderProjectsSection()}
-            {renderEducationSection()}
 
             {data.enabledOptional.certifications &&
               data.certifications.length > 0 && (

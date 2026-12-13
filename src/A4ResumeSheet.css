@@ -40,6 +40,88 @@
 
 .a4-profile-photo { float: right; width: 72px; height: 72px; object-fit: cover; border-radius: 50%; margin: 0 0 8px 16px; border: 2px solid rgba(255,255,255,.75); }
 
+/* The ATS Classic option mirrors a restrained, print-ready professional resume. */
+.a4-sheet.tpl-classic {
+  padding: 34px 38px;
+  border-radius: 2px;
+  box-shadow: 0 16px 42px rgba(21, 25, 38, 0.2);
+}
+
+.a4-header.tpl-classic {
+  min-height: 0;
+  margin-bottom: 18px;
+  padding: 0 0 15px;
+  border-bottom: 1px solid #9ca3af;
+}
+
+.a4-header.tpl-classic h1 {
+  margin: 0 0 5px;
+  color: #111827;
+  font-size: 27px;
+  font-weight: 750;
+  letter-spacing: -0.45px;
+}
+
+.a4-header.tpl-classic .a4-role {
+  margin-bottom: 7px;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.a4-header.tpl-classic .a4-contact {
+  color: #374151;
+  font-size: 9.5px;
+  line-height: 1.55;
+}
+
+.a4-sheet.tpl-classic .a4-profile-photo {
+  width: 62px;
+  height: 70px;
+  margin: 0 0 8px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 3px;
+}
+
+.tpl-classic .a4-sec {
+  margin-bottom: 13px;
+}
+
+.tpl-classic .a4-sec h3 {
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #d1d5db;
+  color: #1f2937;
+  font-size: 10px;
+  letter-spacing: 0.9px;
+}
+
+.tpl-classic .a4-sec p,
+.tpl-classic .a4-sec li {
+  color: #252b36;
+  font-size: 9.5px;
+  line-height: 1.5;
+}
+
+.tpl-classic .a4-skill-pill {
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #252b36;
+  font-size: 9.5px;
+}
+
+.tpl-classic .a4-skill-pill:not(:last-child)::after {
+  content: ' ·';
+  color: #6b7280;
+}
+
+.tpl-classic .a4-entry-head {
+  color: #111827;
+  font-size: 10px;
+}
+
 .a4-header { position: relative; min-height: 76px; }
 .a4-header h1 { font-size: 25px; letter-spacing: .2px; }
 
@@ -67,6 +149,10 @@
 
 .a4-header.tpl-classic .a4-role {
   color: #1e3a8a;
+}
+
+.a4-sheet.tpl-classic .a4-profile-photo {
+  border-color: #d1d5db;
 }
 
 /* Modern Indigo Template */

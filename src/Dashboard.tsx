@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './Dashboard.css'
+import ThemeToggle from './ThemeToggle'
 import type {
   AppNotification,
   Job,
@@ -30,6 +31,8 @@ type DashboardProps = {
   onNavigate: (page: PageRoute) => void
   onNavigateToJobs: (searchTerm?: string) => void
   onLogout: () => void
+  theme: 'light' | 'dark'
+  onToggleTheme: () => void
   children?: React.ReactNode
 }
 
@@ -83,9 +86,23 @@ function Dashboard({
   onNavigate,
   onNavigateToJobs,
   onLogout,
+  theme,
+  onToggleTheme,
   children,
 }: DashboardProps) {
   const [showNotifications, setShowNotifications] = useState(false)
+  const [showHelp, setShowHelp] = useState(false)
+
+  useEffect(() => {
+    if (!showHelp) return
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowHelp(false)
+    }
+
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [showHelp])
 
   const displayName = profile.name.trim() || user.name || user.role
   const firstName = displayName.split(' ')[0]
@@ -120,6 +137,14 @@ function Dashboard({
         <p className="menu-label">MAIN MENU</p>
 
         <nav className="side-menu">
+          <button
+            type="button"
+            className="profile-menu-btn home-menu-btn"
+            onClick={() => onNavigate('home')}
+          >
+            ⌂ Career Studio Home
+          </button>
+
           <button
             type="button"
             className={`profile-menu-btn ${activePage === 'dashboard' ? 'active' : ''}`}
@@ -180,6 +205,13 @@ function Dashboard({
         <div className="sidebar-bottom">
           <button
             type="button"
+            className="profile-menu-btn help-menu-btn"
+            onClick={() => setShowHelp(true)}
+          >
+            ? Help &amp; Support
+          </button>
+          <button
+            type="button"
             className={`profile-menu-btn ${activePage === 'settings' ? 'active' : ''}`}
             onClick={() => onNavigate('settings')}
           >
@@ -200,6 +232,7 @@ function Dashboard({
           </div>
 
           <div className="user-info">
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             <div className="notification-wrapper">
               <button
                 type="button"
@@ -252,6 +285,61 @@ function Dashboard({
             </button>
           </div>
         </header>
+
+        {showHelp && (
+          <div
+            className="help-overlay"
+            onClick={event => {
+              if (event.target === event.currentTarget) setShowHelp(false)
+            }}
+          >
+            <section className="help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title">
+              <div className="help-dialog-heading">
+                <div>
+                  <span className="help-kicker">SKILLNOVA QUICK GUIDE</span>
+                  <h2 id="help-title">What would you like help with?</h2>
+                  <p>Jump straight to a tool, or use the quick guide to find your way around.</p>
+                </div>
+                <button type="button" className="help-close" aria-label="Close help center" onClick={() => setShowHelp(false)}>
+                  ×
+                </button>
+              </div>
+
+              <div className="help-topics">
+                <button type="button" className="help-topic" onClick={() => { setShowHelp(false); onNavigate('profile') }}>
+                  <span>01 / YOUR STARTING POINT</span>
+                  <strong>Set up your profile</strong>
+                  <small>Add your education, goals, and contact details.</small>
+                  <i aria-hidden="true">↗</i>
+                </button>
+                <button type="button" className="help-topic" onClick={() => { setShowHelp(false); onNavigate('skills') }}>
+                  <span>02 / YOUR STRENGTHS</span>
+                  <strong>Manage your skills</strong>
+                  <small>Add skills and update your proficiency levels.</small>
+                  <i aria-hidden="true">↗</i>
+                </button>
+                <button type="button" className="help-topic" onClick={() => { setShowHelp(false); onNavigate('builder') }}>
+                  <span>03 / YOUR STORY</span>
+                  <strong>Build a resume</strong>
+                  <small>Choose a template, preview it, then download it.</small>
+                  <i aria-hidden="true">↗</i>
+                </button>
+                <button type="button" className="help-topic" onClick={() => { setShowHelp(false); onNavigate('jobs') }}>
+                  <span>04 / YOUR NEXT MOVE</span>
+                  <strong>Explore opportunities</strong>
+                  <small>Search roles, save them, and track applications.</small>
+                  <i aria-hidden="true">↗</i>
+                </button>
+              </div>
+
+              <div className="help-data-note">
+                <span className="help-data-icon" aria-hidden="true">✳</span>
+                <p><strong>Your workspace, your control.</strong> Profile and career data are stored in this browser. Visit Settings to export or reset your workspace.</p>
+                <button type="button" onClick={() => { setShowHelp(false); onNavigate('settings') }}>Open Settings →</button>
+              </div>
+            </section>
+          </div>
+        )}
 
         {activePage !== 'dashboard' ? (
           children

@@ -8,7 +8,7 @@
   --text-main: #f5f6ff;
   --text-muted: #929db4;
 
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter', 'Segoe UI Variable', 'Aptos', 'Segoe UI', system-ui, sans-serif;
   color-scheme: dark;
   color: var(--text-main);
   background: var(--bg-primary);
@@ -16,6 +16,17 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
 }
 
 html {

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './Auth.css'
+import ThemeToggle from './ThemeToggle'
 import type { SessionUser, UserAccount, UserRole } from './types'
 import {
   DEFAULT_PROFILE,
@@ -15,13 +16,15 @@ type AuthProps = {
   onModeChange: (mode: 'login' | 'register') => void
   onBack: () => void
   onSuccess: (user: SessionUser) => void
+  theme: 'light' | 'dark'
+  onToggleTheme: () => void
 }
 
 function normalizePhone(raw: string): string {
   return raw.replace(/[^\d]/g, '')
 }
 
-function Auth({ mode, onModeChange, onBack, onSuccess }: AuthProps) {
+function Auth({ mode, onModeChange, onBack, onSuccess, theme, onToggleTheme }: AuthProps) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -104,7 +107,10 @@ function Auth({ mode, onModeChange, onBack, onSuccess }: AuthProps) {
     <div className="auth-page">
       <div className="auth-brand">
         <h2 onClick={onBack}>SkillNova <span>AI</span></h2>
-        <button type="button" onClick={onBack}>← Back to Home</button>
+        <div className="auth-brand-actions">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+          <button type="button" onClick={onBack}>← Back to Home</button>
+        </div>
       </div>
 
       <div className="auth-container">

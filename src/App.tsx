@@ -9,6 +9,7 @@ import ResumeBuilder from './ResumeBuilder'
 import Settings from './Settings'
 import Skills from './Skills'
 import StudentProfile from './StudentProfile'
+import ThemeToggle from './ThemeToggle'
 import type {
   AppSettings,
   Job,
@@ -50,6 +51,13 @@ import {
 } from './utils/storage'
 
 function App() {
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      return localStorage.getItem('skillnova_theme') === 'dark' ? 'dark' : 'light'
+    } catch {
+      return 'light'
+    }
+  })
   const [session, setSession] = useState<SessionUser | null>(() => getSession())
   const [page, setPage] = useState<PageRoute>(() => (getSession() ? 'dashboard' : 'home'))
   const [profile, setProfile] = useState<StudentProfileData>(() => getProfile())
@@ -57,11 +65,25 @@ function App() {
   const [resume, setResume] = useState<StoredResume | null>(() => getStoredResume())
   const [builderData, setBuilderData] = useState<ResumeBuilderData>(() => {
     const stored = getStoredResumeBuilder()
-    if (stored) return {
-      ...stored,
-      photo: stored.photo ?? '',
-      skillEvidence: stored.skillEvidence ?? {},
-      skillEvidenceLinks: stored.skillEvidenceLinks ?? {},
+    if (stored) {
+      let resumeData = stored
+      try {
+        if (localStorage.getItem('skillnova_resume_classic_migration') !== '1') {
+          // Move existing resumes onto the cleaner layout once, while retaining future template choices.
+          resumeData = { ...stored, template: 'classic' }
+          saveResumeBuilder(resumeData)
+          localStorage.setItem('skillnova_resume_classic_migration', '1')
+        }
+      } catch {
+        // The in-memory layout still updates when browser storage is unavailable.
+        resumeData = { ...stored, template: 'classic' }
+      }
+      return {
+        ...resumeData,
+        photo: stored.photo ?? '',
+        skillEvidence: stored.skillEvidence ?? {},
+        skillEvidenceLinks: stored.skillEvidenceLinks ?? {},
+      }
     }
     return buildDefaultResumeBuilderData(getProfile(), getSkills(), getStoredResume())
   })
@@ -79,6 +101,18 @@ function App() {
       totalLiveCount: cached.length,
     }
   })
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.documentElement.style.colorScheme = theme
+    try {
+      localStorage.setItem('skillnova_theme', theme)
+    } catch {
+      // The theme still applies for this session if storage is unavailable.
+    }
+  }, [theme])
+
+  const toggleTheme = () => setTheme(current => current === 'light' ? 'dark' : 'light')
 
   const refreshLiveJobs = async (query = '') => {
     setIsSyncingJobs(true)
@@ -290,6 +324,15 @@ function App() {
     setPage(target)
   }
 
+  const openStudioPage = (target: PageRoute) => {
+    if (!session) {
+      setPage('register')
+      return
+    }
+    setJobSearchFilter('')
+    setPage(target)
+  }
+
   const handleNavigateToJobs = (searchTerm = '') => {
     setJobSearchFilter(searchTerm)
     setPage('jobs')
@@ -302,6 +345,8 @@ function App() {
         onModeChange={setPage}
         onBack={() => setPage('home')}
         onSuccess={handleAuthSuccess}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
     )
   }
@@ -323,6 +368,8 @@ function App() {
         onNavigate={handleNavigate}
         onNavigateToJobs={handleNavigateToJobs}
         onLogout={handleLogout}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       >
         {page === 'profile' && (
           <StudentProfile profile={profile} onSaveProfile={handleSaveProfile} />
@@ -400,181 +447,195 @@ function App() {
   }
 
   return (
-    <div className="app">
-      <nav className="navbar">
-        <h2 className="logo">
-          SkillNova<span> AI</span>
-        </h2>
+    <div className="app landing-page">
+      <header className="site-header">
+        <a className="brand-lockup" href="#home" aria-label="SkillNova AI home">
+          <span className="brand-symbol" aria-hidden="true">✳</span>
+          <span className="brand-name">skillnova<span>®</span></span>
+          <span className="brand-divider" />
+          <span className="brand-edition">CAREER STUDIO</span>
+        </a>
 
-        <div className="nav-links">
-          <a href="#home">Home</a>
-          <a href="#features">Features</a>
-          <a href="#about">How It Works</a>
-        </div>
+        <nav className="site-nav" aria-label="Main navigation">
+          <a href="#home">Overview</a>
+          <a href="#features">The studio</a>
+          <a href="#about">Your path</a>
+        </nav>
 
-        <div className="nav-buttons">
+        <div className="site-actions">
+          <ThemeToggle theme={theme} onToggle={toggleTheme} />
           {session ? (
-            <button
-              type="button"
-              className="signup-btn"
-              onClick={() => setPage('dashboard')}
-            >
-              Open Dashboard →
+            <button type="button" className="nav-signin" onClick={() => setPage('dashboard')}>
+              Open workspace <span aria-hidden="true">↗</span>
             </button>
           ) : (
             <>
-              <button
-                type="button"
-                className="login-btn"
-                onClick={() => setPage('login')}
-              >
-                Login
+              <button type="button" className="nav-signin" onClick={() => setPage('login')}>
+                Sign in
               </button>
-
-              <button
-                type="button"
-                className="signup-btn"
-                onClick={() => setPage('register')}
-              >
-                Get Started
+              <button type="button" className="nav-cta" onClick={() => setPage('register')}>
+                Get started <span aria-hidden="true">↗</span>
               </button>
             </>
           )}
         </div>
-      </nav>
+      </header>
 
-      <section className="hero" id="home">
-        <div className="hero-content">
-          <span className="badge">AI-Powered Career Development</span>
+      <main>
+        <section className="hero-section" id="home" aria-labelledby="hero-title">
+          <div className="hero-copy">
+            <p className="eyebrow"><span className="eyebrow-dot" /> A career studio for what comes next</p>
+            <h1 id="hero-title">
+              Make your next move <em>mean something.</em>
+            </h1>
+            <p className="hero-description">
+              The early-career journey can feel like a thousand open tabs. Bring your skills,
+              resume, learning plan, and opportunities into one clear place.
+            </p>
 
-          <h1>
-            Build Your Skills.
-            <br />
-            Shape Your <span>Future.</span>
-          </h1>
+            <div className="hero-actions">
+              <button
+                type="button"
+                className="button-primary"
+                onClick={() => setPage(session ? 'dashboard' : 'register')}
+              >
+                {session ? 'Enter your studio' : 'Build your career profile'}
+                <span aria-hidden="true">↗</span>
+              </button>
+              <a className="button-text" href="#features">
+                Take a look <span aria-hidden="true">↓</span>
+              </a>
+            </div>
 
-          <p>
-            Discover your potential with SkillNova AI. Analyze your skills,
-            score your resume against ATS standards, follow guided learning roadmaps,
-            and match with internships and jobs built for your goals.
-          </p>
+            <div className="hero-note">
+              <span className="note-line" />
+              <p>Less guessing. More direction.<br /><strong>Designed around your next step.</strong></p>
+            </div>
+          </div>
 
-          <div className="hero-buttons">
-            <button
-              type="button"
-              className="primary-btn"
-              onClick={() => setPage(session ? 'dashboard' : 'register')}
-            >
-              {session ? 'Go to Dashboard →' : 'Explore Opportunities →'}
+          <div className="career-art" role="img" aria-label="A visual map connecting your profile, skills, resume, and opportunities">
+            <div className="art-topline">
+              <span>YOUR CAREER, IN MOTION</span>
+              <span className="art-index">FIELDNOTE&nbsp; 01 / 04</span>
+            </div>
+            <div className="orbit-map" aria-hidden="true">
+              <span className="orbit orbit-one" />
+              <span className="orbit orbit-two" />
+              <span className="orbit orbit-three" />
+              <span className="orbit-axis orbit-axis-a" />
+              <span className="orbit-axis orbit-axis-b" />
+              <span className="map-node node-profile"><i>01</i><span>Profile</span></span>
+              <span className="map-node node-skills"><i>02</i><span>Skills</span></span>
+              <span className="map-node node-resume"><i>03</i><span>Resume</span></span>
+              <span className="map-node node-work"><i>04</i><span>Work</span></span>
+              <span className="map-core"><span>✳</span><strong>your next<br />chapter</strong></span>
+              <span className="orbit-spark spark-one">✦</span>
+              <span className="orbit-spark spark-two">✦</span>
+              <span className="orbit-spark spark-three">✦</span>
+            </div>
+            <div className="art-bottomline">
+              <span>START WITH WHAT YOU HAVE</span>
+              <span className="art-arrow" aria-hidden="true">↗</span>
+              <span>GROW INTO WHAT YOU WANT</span>
+            </div>
+          </div>
+          <div className="hero-index" aria-hidden="true"><span>01</span><span className="index-rule" /><span>04</span></div>
+        </section>
+
+        <section className="manifesto-strip" aria-label="SkillNova approach">
+          <span>Curiosity</span><i>✳</i><span>Capability</span><i>✳</i><span>Confidence</span><i>✳</i><span>Opportunity</span>
+        </section>
+
+        <section className="studio-section" id="features" aria-labelledby="studio-title">
+          <div className="section-heading">
+            <div>
+              <p className="section-kicker">THE STUDIO / 01</p>
+              <h2 id="studio-title">Everything has<br /><em>a place to grow.</em></h2>
+            </div>
+            <p className="section-intro">A practical toolkit to help you understand where you are, tell your story, and choose what to do next.</p>
+          </div>
+
+          <div className="studio-grid">
+            <article className="studio-card studio-card-violet">
+              <div className="studio-card-top"><span>01 — FIND YOUR SIGNAL</span><span aria-hidden="true">↗</span></div>
+              <div className="studio-glyph glyph-rings" aria-hidden="true"><span /><span /><span /></div>
+              <h3>Know what you bring.</h3>
+              <p>Build a skills profile, understand your strengths, and connect what you know to the work you want to do.</p>
+              <button type="button" className="studio-card-action" onClick={() => openStudioPage('skills')}>
+                Explore your skills <span aria-hidden="true">→</span>
+              </button>
+            </article>
+
+            <article className="studio-card studio-card-cream">
+              <div className="studio-card-top"><span>02 — TELL YOUR STORY</span><span aria-hidden="true">↗</span></div>
+              <div className="studio-glyph glyph-pages" aria-hidden="true"><span /><span /><span /></div>
+              <h3>Make your work speak.</h3>
+              <p>Shape a professional resume, check it against a role, and give your projects the context they deserve.</p>
+              <button type="button" className="studio-card-action" onClick={() => openStudioPage('builder')}>
+                Build your resume <span aria-hidden="true">→</span>
+              </button>
+            </article>
+
+            <article className="studio-card studio-card-lime">
+              <div className="studio-card-top"><span>03 — MOVE WITH INTENT</span><span aria-hidden="true">↗</span></div>
+              <div className="studio-glyph glyph-route" aria-hidden="true"><span /><span /><span /></div>
+              <h3>Turn plans into progress.</h3>
+              <p>Find a learning direction, keep track of your milestones, and discover opportunities that fit your goals.</p>
+              <button type="button" className="studio-card-action" onClick={() => openStudioPage('jobs')}>
+                Find your next step <span aria-hidden="true">→</span>
+              </button>
+            </article>
+          </div>
+        </section>
+
+        <section className="path-section" id="about" aria-labelledby="path-title">
+          <div className="path-heading">
+            <p className="section-kicker">A SIMPLE WAY FORWARD / 02</p>
+            <h2 id="path-title">Progress, one<br /><em>good step at a time.</em></h2>
+            <p>You do not need to have everything figured out. Start where you are and let the next step become clearer.</p>
+          </div>
+          <div className="path-list">
+            <button type="button" className="path-step" onClick={() => openStudioPage('profile')}>
+              <span className="path-number">01</span>
+              <div><h3>Bring your story together</h3><p>Add your background, strengths, and goals to create a career profile that feels like you.</p></div>
+              <span className="path-mark" aria-hidden="true">↗</span>
             </button>
-
-            <a className="secondary-btn hero-link-btn" href="#features">
-              Learn More
-            </a>
+            <button type="button" className="path-step" onClick={() => openStudioPage('builder')}>
+              <span className="path-number">02</span>
+              <div><h3>Make your next move clearer</h3><p>Explore career paths, build a roadmap, and refine your resume with useful feedback.</p></div>
+              <span className="path-mark" aria-hidden="true">↗</span>
+            </button>
+            <button type="button" className="path-step" onClick={() => openStudioPage('jobs')}>
+              <span className="path-number">03</span>
+              <div><h3>Show up for opportunities</h3><p>Discover relevant roles, track your applications, and keep building momentum.</p></div>
+              <span className="path-mark" aria-hidden="true">↗</span>
+            </button>
           </div>
-        </div>
+        </section>
 
-        <div className="hero-card">
-          <div className="card-icon">✦</div>
-          <h2>Welcome to SkillNova AI</h2>
-          <p>Your journey towards a better career starts here.</p>
+        <section className="closing-section">
+          <div className="closing-orbit" aria-hidden="true"><span>✳</span></div>
+          <p className="section-kicker">YOUR NEXT CHAPTER STARTS SOMEWHERE</p>
+          <h2>Start with <em>one small step.</em></h2>
+          <p>Build a profile that grows with you. Your career story is still being written.</p>
+          <button
+            type="button"
+            className="button-primary button-primary-light"
+            onClick={() => setPage(session ? 'dashboard' : 'register')}
+          >
+            {session ? 'Open your workspace' : 'Create your free profile'}
+            <span aria-hidden="true">↗</span>
+          </button>
+        </section>
+      </main>
 
-          <div className="progress-item">
-            <span>Skill Readiness</span>
-            <strong>85%</strong>
-          </div>
-
-          <div className="progress-bar">
-            <div className="progress-fill" />
-          </div>
-
-          <div className="hero-mini-metrics">
-            <div>
-              <strong>8+</strong>
-              <small>Career Roadmaps</small>
-            </div>
-            <div>
-              <strong>ATS</strong>
-              <small>PDF Resume Audit</small>
-            </div>
-          </div>
-
-          <div className="card-footer">
-            <span>✦ AI Career Assistant</span>
-            <span className="status-online">● Active</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="features" id="features">
-        <h2>Everything You Need to Grow</h2>
-        <p>Smart tools to prepare you for your dream career.</p>
-
-        <div className="feature-container">
-          <div className="feature-card">
-            <h3>📄 AI Resume Analysis</h3>
-            <p>
-              Upload your PDF resume for an instant ATS compatibility score,
-              skill extraction, and actionable improvement suggestions.
-            </p>
-          </div>
-
-          <div className="feature-card">
-            <h3>🎯 Career Guidance</h3>
-            <p>
-              Discover top-matching career paths with interactive learning
-              roadmaps and an AI Career Advisor tailored to your stack.
-            </p>
-          </div>
-
-          <div className="feature-card">
-            <h3>💼 Smart Job Matching</h3>
-            <p>
-              Find internships and full-time roles ranked by real skill overlap,
-              bookmark favorites, and track your applications in one place.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="how-it-works" id="about">
-        <h2>How SkillNova AI Works</h2>
-        <p>Go from student profile to job-ready in three guided steps.</p>
-
-        <div className="steps-container">
-          <div className="step-card">
-            <span className="step-num">01</span>
-            <h3>Create Your Skill Profile</h3>
-            <p>
-              Add your academic details, preferred job role, and technical skills
-              with proficiency levels.
-            </p>
-          </div>
-
-          <div className="step-card">
-            <span className="step-num">02</span>
-            <h3>Audit Your Resume &amp; Gaps</h3>
-            <p>
-              Upload your PDF resume to uncover missing keywords, quantify impact,
-              and sync detected skills automatically.
-            </p>
-          </div>
-
-          <div className="step-card">
-            <span className="step-num">03</span>
-            <h3>Follow Roadmaps &amp; Apply</h3>
-            <p>
-              Check off personalized career milestones and apply directly to
-              high-match internships and entry-level roles.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <footer>
-        <h2>SkillNova AI</h2>
+      <footer className="site-footer">
+        <a className="brand-lockup footer-brand" href="#home" aria-label="SkillNova AI home">
+          <span className="brand-symbol" aria-hidden="true">✳</span>
+          <span className="brand-name">skillnova<span>®</span></span>
+        </a>
         <p>Empowering students. Connecting futures.</p>
-        <p>© 2026 SkillNova AI. All rights reserved.</p>
+        <span>© 2026 SKILLNOVA AI</span>
       </footer>
     </div>
   )

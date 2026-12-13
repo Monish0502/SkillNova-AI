@@ -1,3 +1,5 @@
+import { createElement } from 'react'
+import A4ResumeSheet from '../A4ResumeSheet'
 import type {
   ResumeBuilderData,
   ResumeTemplateId,
@@ -13,8 +15,8 @@ export const RESUME_TEMPLATES: Array<{
 }> = [
   {
     id: 'classic',
-    name: 'Classic Executive',
-    tagline: 'ATS-first single column with crisp navy dividers',
+    name: 'ATS Classic',
+    tagline: 'Traditional one-column layout with recruiter-friendly sections',
     accent: '#1e3a8a',
   },
   {
@@ -45,7 +47,7 @@ export function parseResumeTextToBuilderData(
   rawText: string,
   profile: StudentProfileData,
   skills: Skill[],
-  template: ResumeTemplateId = 'modern'
+  template: ResumeTemplateId = 'classic'
 ): ResumeBuilderData {
   const lines = rawText
     .split(/\n+/)
@@ -286,10 +288,16 @@ function escapeHtml(raw: string): string {
     .replace(/"/g, '&quot;')
 }
 
-function getRenderedResumeSheet(data: ResumeBuilderData): HTMLElement | null {
+async function getRenderedResumeSheet(data: ResumeBuilderData): Promise<HTMLElement | null> {
   const matches = Array.from(document.querySelectorAll<HTMLElement>('.a4-sheet'))
     .filter(sheet => sheet.classList.contains(`tpl-${data.template}`))
-  return matches[matches.length - 1] ?? null
+  if (matches.length > 0) return matches[matches.length - 1]
+
+  // Keep exports on the same React resume component even when its live preview is not mounted.
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  const staticPreview = document.createElement('div')
+  staticPreview.innerHTML = renderToStaticMarkup(createElement(A4ResumeSheet, { data }))
+  return staticPreview.querySelector<HTMLElement>(`.a4-sheet.tpl-${data.template}`)
 }
 
 function collectDocumentCss(): string {
@@ -302,6 +310,28 @@ function collectDocumentCss(): string {
     }
   }
   return rules.join('\n')
+}
+
+function printResumeInCurrentTab(): void {
+  const printStyles = document.createElement('style')
+  printStyles.id = 'skillnova-resume-print-styles'
+  printStyles.textContent = `
+    @page { size: A4; margin: 0; }
+    @media print {
+      html, body, #root, .dashboard, .dashboard-main { width: 210mm !important; min-width: 210mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; overflow: visible !important; }
+      body * { visibility: hidden !important; }
+      .sidebar, .dashboard-header, .builder-top-bar, .studio-progress-panel, .evidence-studio, .builder-templates-bar, .builder-form-col, .preview-sticky-header, .recruiter-scan-card, .builder-download-section { display: none !important; }
+      .builder-page, .builder-workspace, .builder-preview-col { display: block !important; width: 210mm !important; min-width: 210mm !important; max-width: none !important; margin: 0 !important; padding: 0 !important; position: static !important; overflow: visible !important; }
+      .a4-preview-frame, .a4-preview-frame * { visibility: visible !important; }
+      .a4-preview-frame { position: absolute !important; top: 0 !important; left: 0 !important; width: 210mm !important; min-height: 297mm !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; overflow: visible !important; }
+      .a4-sheet { width: 210mm !important; max-width: none !important; min-height: 297mm !important; height: auto !important; aspect-ratio: 210 / 297 !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; overflow: visible !important; }
+    }
+  `
+  document.head.appendChild(printStyles)
+  const cleanup = () => printStyles.remove()
+  window.addEventListener('afterprint', cleanup, { once: true })
+  window.print()
+  window.setTimeout(cleanup, 1500)
 }
 
 function buildPreviewSvg(sheet: HTMLElement): string {
@@ -376,11 +406,14 @@ export function exportResumeAsPortfolio(data: ResumeBuilderData): void {
   setTimeout(() => URL.revokeObjectURL(url), 5000)
 }
 
-export function exportResumeAsA4Pdf(data: ResumeBuilderData): void {
+export async function exportResumeAsA4Pdf(data: ResumeBuilderData): Promise<void> {
   const printWin = window.open('', '_blank', 'width=900,height=1100')
-  if (!printWin) return
+  if (!printWin) {
+    printResumeInCurrentTab()
+    return
+  }
 
-  const renderedSheet = getRenderedResumeSheet(data)
+  const renderedSheet = await getRenderedResumeSheet(data)
   if (renderedSheet) {
     const styles = collectDocumentCss()
     printWin.document.open()
@@ -678,29 +711,47 @@ export function exportResumeAsA4Pdf(data: ResumeBuilderData): void {
  * Renders the A4 resume at 1240 x 1754 px (150 DPI exact A4 ratio) onto an HTML5 canvas
  * and downloads it as a crisp PNG image.
  */
-export function exportResumeAsPng(data: ResumeBuilderData): void {
-  const renderedSheet = getRenderedResumeSheet(data)
+export async function exportResumeAsPng(data: ResumeBuilderData): Promise<void> {
+  const renderedSheet = await getRenderedResumeSheet(data)
   if (renderedSheet) {
     const svg = buildPreviewSvg(renderedSheet)
     const svgUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }))
     const image = new Image()
+    let settled = false
+    const fallbackTimer = window.setTimeout(() => {
+      if (settled) return
+      settled = true
+      URL.revokeObjectURL(svgUrl)
+      exportResumeAsPngFromCanvas(data)
+    }, 5000)
     image.onload = () => {
-      const canvas = document.createElement('canvas')
-      canvas.width = 1240
-      canvas.height = 1754
-      const context = canvas.getContext('2d')
-      if (!context) {
+      if (settled) return
+      settled = true
+      window.clearTimeout(fallbackTimer)
+      try {
+        const canvas = document.createElement('canvas')
+        canvas.width = 1240
+        canvas.height = 1754
+        const context = canvas.getContext('2d')
+        if (!context) {
+          URL.revokeObjectURL(svgUrl)
+          exportResumeAsPngFromCanvas(data)
+          return
+        }
+        context.fillStyle = '#ffffff'
+        context.fillRect(0, 0, canvas.width, canvas.height)
+        context.drawImage(image, 0, 0, canvas.width, canvas.height)
+        URL.revokeObjectURL(svgUrl)
+        downloadCanvasPng(canvas, data.fullName)
+      } catch {
         URL.revokeObjectURL(svgUrl)
         exportResumeAsPngFromCanvas(data)
-        return
       }
-      context.fillStyle = '#ffffff'
-      context.fillRect(0, 0, canvas.width, canvas.height)
-      context.drawImage(image, 0, 0, canvas.width, canvas.height)
-      URL.revokeObjectURL(svgUrl)
-      downloadCanvasPng(canvas, data.fullName)
     }
     image.onerror = () => {
+      if (settled) return
+      settled = true
+      window.clearTimeout(fallbackTimer)
       URL.revokeObjectURL(svgUrl)
       exportResumeAsPngFromCanvas(data)
     }
@@ -730,6 +781,10 @@ function exportResumeAsPngFromCanvas(data: ResumeBuilderData): void {
     coral: '#c4543e',
   }
   const accent = accentMap[data.template]
+  const projectEntries = data.projects.filter(project => project.title.trim())
+  const experienceEntries = data.experiences.filter(exp =>
+    exp.role.trim() || exp.company.trim() || exp.duration.trim() || exp.bullets.some(bullet => bullet.trim())
+  )
 
   // White A4 background
   ctx.fillStyle = '#ffffff'
@@ -785,10 +840,10 @@ function exportResumeAsPngFromCanvas(data: ResumeBuilderData): void {
     const textStart = data.template === 'minimal' || data.template === 'editorial' ? marginX + 26 : marginX
     ctx.fillStyle = '#111827'
     ctx.font = 'bold 44px "Segoe UI", Arial, sans-serif'
-    ctx.fillText(data.fullName || 'Candidate Name', textStart, 102)
+    ctx.fillText(data.fullName || 'Candidate Name', textStart, 102, contentW - (data.photo ? 142 : 0))
     ctx.fillStyle = accent
     ctx.font = '600 23px "Segoe UI", Arial, sans-serif'
-    ctx.fillText(data.targetTitle, textStart, 140)
+    ctx.fillText(data.targetTitle, textStart, 140, contentW - (data.photo ? 142 : 0))
     ctx.fillStyle = '#4b5563'
     ctx.font = '19px "Segoe UI", Arial, sans-serif'
     const contactLine = [data.email, data.phone, data.location].filter(Boolean).join('  ·  ')
@@ -899,9 +954,9 @@ function exportResumeAsPngFromCanvas(data: ResumeBuilderData): void {
       drawParagraph(data.summary.trim(), mainX, mainW)
     }
 
-    if (data.enabledOptional.experience && data.experiences.length > 0) {
+    if (data.enabledOptional.experience && experienceEntries.length > 0) {
       drawSectionHeader('EXPERIENCE', mainX, mainW)
-      for (const exp of data.experiences) {
+      for (const exp of experienceEntries) {
         ctx.fillStyle = '#111827'
         ctx.font = 'bold 20px "Segoe UI", Arial, sans-serif'
         ctx.fillText(`${exp.role} · ${exp.company}`, mainX, y)
@@ -910,9 +965,9 @@ function exportResumeAsPngFromCanvas(data: ResumeBuilderData): void {
       }
     }
 
-    if (data.projects.length > 0) {
+    if (projectEntries.length > 0) {
       drawSectionHeader('PROJECTS', mainX, mainW)
-      for (const p of data.projects) {
+      for (const p of projectEntries) {
         ctx.fillStyle = '#111827'
         ctx.font = 'bold 20px "Segoe UI", Arial, sans-serif'
         ctx.fillText(
@@ -952,14 +1007,31 @@ function exportResumeAsPngFromCanvas(data: ResumeBuilderData): void {
       drawParagraph(data.summary.trim(), marginX, contentW)
     }
 
-    if (data.skills.length > 0) {
-      drawSectionHeader('TECHNICAL SKILLS', marginX, contentW)
-      drawParagraph(data.skills.join('  ·  '), marginX, contentW, '600 19px "Segoe UI", Arial, sans-serif')
+    if (
+      data.degree.trim() || data.department.trim() || data.college.trim() || data.graduationYear.trim()
+    ) {
+      const eduText = [
+        [data.degree, data.department].filter(Boolean).join(' in '),
+        data.college,
+      ].filter(Boolean).join(' — ')
+      drawSectionHeader('EDUCATION', marginX, contentW)
+      ctx.fillStyle = '#111827'
+      ctx.font = 'bold 19px "Segoe UI", Arial, sans-serif'
+      ctx.fillText(eduText, marginX, y, contentW - 190)
+      const educationMeta = [data.graduationYear, data.gpa].filter(Boolean).join(' · ')
+      if (educationMeta) {
+        ctx.font = '18px "Segoe UI", Arial, sans-serif'
+        ctx.fillStyle = '#4b5563'
+        ctx.textAlign = 'right'
+        ctx.fillText(educationMeta, W - marginX, y)
+        ctx.textAlign = 'left'
+      }
+      y += 36
     }
 
-    if (data.enabledOptional.experience && data.experiences.length > 0) {
+    if (data.enabledOptional.experience && experienceEntries.length > 0) {
       drawSectionHeader('EXPERIENCE', marginX, contentW)
-      for (const exp of data.experiences) {
+      for (const exp of experienceEntries) {
         ctx.fillStyle = '#111827'
         ctx.font = 'bold 21px "Segoe UI", Arial, sans-serif'
         ctx.fillText(
@@ -972,9 +1044,9 @@ function exportResumeAsPngFromCanvas(data: ResumeBuilderData): void {
       }
     }
 
-    if (data.projects.length > 0) {
+    if (projectEntries.length > 0) {
       drawSectionHeader('PROJECTS', marginX, contentW)
-      for (const proj of data.projects) {
+      for (const proj of projectEntries) {
         ctx.fillStyle = '#111827'
         ctx.font = 'bold 21px "Segoe UI", Arial, sans-serif'
         ctx.fillText(
@@ -989,26 +1061,9 @@ function exportResumeAsPngFromCanvas(data: ResumeBuilderData): void {
       }
     }
 
-    if (
-      data.degree.trim() ||
-      data.department.trim() ||
-      data.college.trim() ||
-      data.graduationYear.trim()
-    ) {
-      const eduText = [
-        [data.degree, data.department].filter(Boolean).join(' in '),
-        data.college,
-      ]
-        .filter(Boolean)
-        .join(' — ')
-      drawSectionHeader('EDUCATION', marginX, contentW)
-      drawParagraph(
-        `${eduText}${data.graduationYear ? ` (${data.graduationYear})` : ''}${
-          data.gpa ? ` · CGPA/Score: ${data.gpa}` : ''
-        }`,
-        marginX,
-        contentW
-      )
+    if (data.skills.length > 0) {
+      drawSectionHeader('TECHNICAL SKILLS', marginX, contentW)
+      drawParagraph(data.skills.join('  ·  '), marginX, contentW, '600 19px "Segoe UI", Arial, sans-serif')
     }
 
     if (data.enabledOptional.certifications && data.certifications.length > 0) {
@@ -1042,19 +1097,28 @@ function exportResumeAsPngFromCanvas(data: ResumeBuilderData): void {
   if (data.photo) {
     const photo = new Image()
     photo.onload = () => {
-      const x = W - marginX - 150
-      const yPhoto = bannerTemplate ? 35 : 55
-      ctx.save()
-      ctx.beginPath()
-      ctx.arc(x + 70, yPhoto + 70, 70, 0, Math.PI * 2)
-      ctx.clip()
-      ctx.drawImage(photo, x, yPhoto, 140, 140)
-      ctx.restore()
-      ctx.strokeStyle = bannerTemplate ? '#ffffff' : accent
-      ctx.lineWidth = 5
-      ctx.beginPath()
-      ctx.arc(x + 70, yPhoto + 70, 70, 0, Math.PI * 2)
-      ctx.stroke()
+      if (data.template === 'classic') {
+        const x = W - marginX - 108
+        const yPhoto = 48
+        ctx.drawImage(photo, x, yPhoto, 96, 108)
+        ctx.strokeStyle = '#d1d5db'
+        ctx.lineWidth = 2
+        ctx.strokeRect(x, yPhoto, 96, 108)
+      } else {
+        const x = W - marginX - 150
+        const yPhoto = bannerTemplate ? 35 : 55
+        ctx.save()
+        ctx.beginPath()
+        ctx.arc(x + 70, yPhoto + 70, 70, 0, Math.PI * 2)
+        ctx.clip()
+        ctx.drawImage(photo, x, yPhoto, 140, 140)
+        ctx.restore()
+        ctx.strokeStyle = bannerTemplate ? '#ffffff' : accent
+        ctx.lineWidth = 5
+        ctx.beginPath()
+        ctx.arc(x + 70, yPhoto + 70, 70, 0, Math.PI * 2)
+        ctx.stroke()
+      }
       downloadPng()
     }
     photo.onerror = downloadPng

@@ -199,7 +199,7 @@ export function buildDefaultResumeBuilderData(
     .filter(Boolean)
 
   return {
-    template: 'modern',
+    template: 'classic',
     photo: '',
     fullName: profile.name.trim(),
     targetTitle: profile.jobRole.trim(),

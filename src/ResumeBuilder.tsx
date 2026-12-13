@@ -225,9 +225,9 @@ function ResumeBuilder({
       <div className="builder-top-bar">
         <div>
           <span className="builder-badge">✦ SKILLNOVA RESUME STUDIO</span>
-          <h1>Shape your next opportunity.</h1>
+          <h1>Build a resume recruiters can scan quickly.</h1>
           <p>
-            Build a focused, evidence-backed resume. Your changes appear in the review preview and carry through to your downloads.
+            Start with a clean, single-column A4 format. Add your real experience, projects, education, and skills, then review the exact page before downloading.
           </p>
         </div>
 
@@ -343,7 +343,7 @@ function ResumeBuilder({
           {/* 1. Required: Contact */}
           <div className="builder-card" id="builder-contact">
             <div className="section-label-row">
-              <h3>1. Contact Header</h3>
+              <h3>1. Contact &amp; Professional Details</h3>
               <span className="tag-required">Required</span>
             </div>
 
@@ -371,7 +371,7 @@ function ResumeBuilder({
                 />
               </div>
               <div>
-                <label>Target Job Title *</label>
+                <label>Professional Headline *</label>
                 <input
                   value={data.targetTitle}
                   onChange={e => updateField('targetTitle', e.target.value)}
@@ -396,7 +396,7 @@ function ResumeBuilder({
                 />
               </div>
               <div className="full-col">
-                <label>Location *</label>
+                <label>City / Region *</label>
                 <input
                   value={data.location}
                   onChange={e => updateField('location', e.target.value)}
