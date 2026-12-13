@@ -654,3 +654,102 @@ textarea {
     border-bottom: 1px solid #3b3857 !important;
   }
 }
+
+/* Shared, restrained depth treatment for every authenticated studio screen. */
+.dashboard-main :is(.stat-card, .dashboard-panel, [class*="-card"], [class*="-panel"]):not(.a4-sheet *) {
+  position: relative;
+  transform: perspective(1200px) translateZ(0);
+  transform-style: preserve-3d;
+  box-shadow: 0 10px 24px rgba(33, 31, 49, .06), 0 2px 5px rgba(33, 31, 49, .035) !important;
+  transition: transform 260ms cubic-bezier(.2,.75,.2,1), box-shadow 260ms ease, border-color 200ms ease;
+}
+
+.dashboard-main :is(.welcome-card, .builder-top-bar) {
+  transform: perspective(1400px) rotateX(1deg) translateZ(0);
+  transform-style: preserve-3d;
+  box-shadow: 0 22px 44px rgba(27, 25, 50, .16), inset 0 1px rgba(255,255,255,.12) !important;
+}
+
+.dashboard-main :is(.dashboard-header, .profile-heading, .skills-heading, .resume-heading, .jobs-heading, .career-guide-heading, .settings-heading) {
+  transform: translateZ(12px);
+}
+
+.dashboard-main button:not(:disabled),
+.dashboard-main a,
+.auth-page button:not(:disabled) {
+  transform: translateZ(0);
+  transition: transform 180ms ease, box-shadow 180ms ease, color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.dashboard-main button:not(:disabled):active,
+.auth-page button:not(:disabled):active {
+  transform: translateY(1px) scale(.985);
+}
+
+.sidebar .profile-menu-btn {
+  box-shadow: inset 0 1px rgba(255,255,255,.035);
+  transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.sidebar .profile-menu-btn:hover {
+  transform: translateX(3px) translateZ(8px);
+  box-shadow: 0 8px 18px rgba(8, 8, 20, .2);
+}
+
+.auth-form {
+  transform: perspective(1200px) rotateY(-1deg) translateZ(0);
+  box-shadow: 0 28px 60px rgba(38, 35, 58, .13), inset 0 1px rgba(255,255,255,.7) !important;
+  transition: transform 350ms ease, box-shadow 350ms ease;
+}
+
+.auth-form:focus-within {
+  transform: perspective(1200px) rotateY(0) translateY(-3px);
+  box-shadow: 0 34px 72px rgba(38, 35, 58, .18), inset 0 1px rgba(255,255,255,.8) !important;
+}
+
+.auth-benefits p {
+  transition: transform 220ms ease;
+}
+
+.auth-benefits p:hover {
+  transform: translateX(5px) translateZ(8px);
+}
+
+:root[data-theme="dark"] .dashboard-main :is(.stat-card, .dashboard-panel, [class*="-card"], [class*="-panel"]):not(.a4-sheet *) {
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .22), 0 2px 5px rgba(0, 0, 0, .14) !important;
+}
+
+:root[data-theme="dark"] .dashboard-main :is(.welcome-card, .builder-top-bar) {
+  box-shadow: 0 24px 48px rgba(0, 0, 0, .3), inset 0 1px rgba(255,255,255,.1) !important;
+}
+
+:root[data-theme="dark"] .auth-form {
+  box-shadow: 0 28px 62px rgba(0, 0, 0, .32), inset 0 1px rgba(255,255,255,.06) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dashboard-main :is(.stat-card, .dashboard-panel, [class*="-card"], [class*="-panel"]):not(.a4-sheet *):hover {
+    z-index: 2;
+    transform: perspective(1200px) translateY(-5px) translateZ(12px) rotateX(.5deg);
+    box-shadow: 0 20px 38px rgba(33, 31, 49, .12), 0 5px 12px rgba(33, 31, 49, .06) !important;
+  }
+
+  .dashboard-main :is(.welcome-card, .builder-top-bar):hover {
+    transform: perspective(1400px) rotateX(0) translateY(-3px) translateZ(8px);
+  }
+
+  .dashboard-main button:not(:disabled):hover,
+  .auth-page button:not(:disabled):hover {
+    transform: translateY(-2px) translateZ(5px);
+    box-shadow: 0 8px 18px rgba(50, 43, 110, .12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-main *,
+  .auth-page * {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
