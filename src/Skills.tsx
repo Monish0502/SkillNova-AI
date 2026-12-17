@@ -49,12 +49,16 @@ function Skills({ skills, onUpdateSkills }: SkillsProps) {
     return true
   }
 
-  const handleFormSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+  const submitSkill = () => {
     if (addSkillByName(skillName, level)) {
       setSkillName('')
       setLevel('Intermediate')
     }
+  }
+
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    submitSkill()
   }
 
   const updateSkillLevel = (id: number, nextLevel: SkillLevel) => {
@@ -112,7 +116,15 @@ function Skills({ skills, onUpdateSkills }: SkillsProps) {
             <option value="Advanced">Advanced</option>
           </select>
 
-          <button type="submit">+ Add Skill</button>
+          <button
+            type="submit"
+            onClick={event => {
+              event.preventDefault()
+              submitSkill()
+            }}
+          >
+            + Add Skill
+          </button>
         </div>
 
         {error && <p className="skill-error">{error}</p>}
