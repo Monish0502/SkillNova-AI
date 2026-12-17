@@ -246,7 +246,7 @@ function Dashboard({
       </aside>
 
       {/* Main Content */}
-      <main className="dashboard-main">
+      <main className={`dashboard-main${activePage === 'dashboard' ? ' dashboard-overview' : ''}`}>
         <header className="dashboard-header">
           <div>
             <h2>{pageMeta.title}</h2>

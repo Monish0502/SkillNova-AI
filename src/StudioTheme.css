@@ -907,3 +907,39 @@ textarea {
   transform: none !important;
   translate: none !important;
 }
+
+/* Flatten ATS booster cards so the dashboard depth effect cannot intercept their controls. */
+.dashboard-main .resume-page :is(.ats-booster-card, .booster-panel) {
+  transform: none !important;
+  transform-style: flat !important;
+  perspective: none !important;
+}
+
+.dashboard-main .resume-page .ats-booster-card :is(button, input, select) {
+  transform: none !important;
+  translate: none !important;
+}
+
+/* Keep overview cards and their navigation controls in a reliable pointer layer. */
+.dashboard-main.dashboard-overview :is([class*="-card"], [class*="-panel"], [class*="-row"]) {
+  transform: none !important;
+  transform-style: flat !important;
+  perspective: none !important;
+}
+
+.dashboard-main.dashboard-overview :is(button, a) {
+  transform: none !important;
+  translate: none !important;
+}
+
+/* Flatten the builder's interactive panels so the shared 3D treatment cannot block editing. */
+.dashboard-main .builder-page :is([class*="-card"], [class*="-box"], [class*="-panel"], .studio-progress-panel, .builder-top-bar, .builder-download-section) {
+  transform: none !important;
+  transform-style: flat !important;
+  perspective: none !important;
+}
+
+.dashboard-main .builder-page :is(button, a, input, select, textarea) {
+  transform: none !important;
+  translate: none !important;
+}
