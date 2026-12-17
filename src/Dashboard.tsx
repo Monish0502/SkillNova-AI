@@ -93,6 +93,12 @@ function Dashboard({
 }: DashboardProps) {
   const [showNotifications, setShowNotifications] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  const navigateFromMenu = (page: PageRoute) => {
+    setMobileMenuOpen(false)
+    onNavigate(page)
+  }
 
   useEffect(() => {
     if (!showHelp) return
@@ -126,23 +132,37 @@ function Dashboard({
   return (
     <div className="dashboard">
       {/* Sidebar */}
-      <aside className="sidebar">
-        <h2
-          className="dashboard-logo"
-          onClick={() => onNavigate('dashboard')}
-          style={{ cursor: 'pointer' }}
-        >
-          SkillNova <span>AI</span>
-        </h2>
+      <aside className={`sidebar${mobileMenuOpen ? ' mobile-menu-open' : ''}`}>
+        <div className="sidebar-topbar">
+          <h2
+            className="dashboard-logo"
+            onClick={() => navigateFromMenu('dashboard')}
+            style={{ cursor: 'pointer' }}
+          >
+            SkillNova <span>AI</span>
+          </h2>
+          <button
+            type="button"
+            className="mobile-menu-toggle"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="dashboard-side-menu"
+            onClick={() => setMobileMenuOpen(open => !open)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+        </div>
 
         <p className="menu-label">MAIN MENU</p>
 
-        <nav className="side-menu">
+        <nav className="side-menu" id="dashboard-side-menu">
           <PwaInstallButton />
           <button
             type="button"
             className="profile-menu-btn home-menu-btn"
-            onClick={() => onNavigate('home')}
+            onClick={() => navigateFromMenu('home')}
           >
             ⌂ Career Studio Home
           </button>
@@ -150,7 +170,7 @@ function Dashboard({
           <button
             type="button"
             className={`profile-menu-btn ${activePage === 'dashboard' ? 'active' : ''}`}
-            onClick={() => onNavigate('dashboard')}
+            onClick={() => navigateFromMenu('dashboard')}
           >
             ▦ Overview
           </button>
@@ -158,7 +178,7 @@ function Dashboard({
           <button
             type="button"
             className={`profile-menu-btn ${activePage === 'profile' ? 'active' : ''}`}
-            onClick={() => onNavigate('profile')}
+            onClick={() => navigateFromMenu('profile')}
           >
             ♙ My Profile
           </button>
@@ -166,7 +186,7 @@ function Dashboard({
           <button
             type="button"
             className={`profile-menu-btn ${activePage === 'skills' ? 'active' : ''}`}
-            onClick={() => onNavigate('skills')}
+            onClick={() => navigateFromMenu('skills')}
           >
             ✦ My Skills
           </button>
@@ -174,7 +194,7 @@ function Dashboard({
           <button
             type="button"
             className={`profile-menu-btn ${activePage === 'resume' ? 'active' : ''}`}
-            onClick={() => onNavigate('resume')}
+            onClick={() => navigateFromMenu('resume')}
           >
             ▤ ATS Checker
           </button>
@@ -182,7 +202,7 @@ function Dashboard({
           <button
             type="button"
             className={`profile-menu-btn ${activePage === 'builder' ? 'active' : ''}`}
-            onClick={() => onNavigate('builder')}
+            onClick={() => navigateFromMenu('builder')}
           >
             ✎ Build Resume
           </button>
@@ -190,7 +210,7 @@ function Dashboard({
           <button
             type="button"
             className={`profile-menu-btn ${activePage === 'career' ? 'active' : ''}`}
-            onClick={() => onNavigate('career')}
+            onClick={() => navigateFromMenu('career')}
           >
             ◎ AI Career Guide
           </button>
@@ -198,7 +218,7 @@ function Dashboard({
           <button
             type="button"
             className={`profile-menu-btn ${activePage === 'jobs' ? 'active' : ''}`}
-            onClick={() => onNavigate('jobs')}
+            onClick={() => navigateFromMenu('jobs')}
           >
             ▣ Find Jobs
           </button>
@@ -215,7 +235,7 @@ function Dashboard({
           <button
             type="button"
             className={`profile-menu-btn ${activePage === 'settings' ? 'active' : ''}`}
-            onClick={() => onNavigate('settings')}
+            onClick={() => navigateFromMenu('settings')}
           >
             ⚙ Settings
           </button>

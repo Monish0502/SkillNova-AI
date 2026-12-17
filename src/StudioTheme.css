@@ -895,3 +895,15 @@ textarea {
     transition-duration: .01ms !important;
   }
 }
+
+/* Keep skill controls in a flat hit-testing layer so pointer clicks reach React handlers. */
+.dashboard-main .skills-page :is(.add-skill-card, .my-skills-card, .skill-item-card) {
+  transform: none !important;
+  transform-style: flat !important;
+  perspective: none !important;
+}
+
+.dashboard-main .skills-page :is(.skill-form button, .suggested-chip, .skill-item-controls button, .skill-item-controls select) {
+  transform: none !important;
+  translate: none !important;
+}
