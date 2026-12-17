@@ -1060,6 +1060,7 @@ function ResumeBuilder({
           <button type="button" className="export-btn" onClick={() => exportResumeAsPortfolio(data)}>↗ Shareable Portfolio HTML</button>
           <button type="button" className="export-btn secondary" onClick={handleSyncToAts}>✓ Save to ATS Checker</button>
         </div>
+        <p className="export-hint">The PDF opens your browser's print dialog. Choose Save as PDF, A4 paper, 100% scale, and Background graphics for the closest match to the preview.</p>
       </section>
     </div>
   )

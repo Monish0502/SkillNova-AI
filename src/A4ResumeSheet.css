@@ -2,11 +2,23 @@
   width: 100%;
   display: flex;
   justify-content: center;
-  background: #0a1020;
-  border: 1px solid #263350;
-  border-radius: 12px;
-  padding: 18px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
   overflow-x: auto;
+}
+
+.a4-page-fit-warning {
+  max-width: 680px;
+  margin: 12px auto 0;
+  padding: 10px 13px;
+  border: 1px solid #e7c98d;
+  border-radius: 9px;
+  background: #fff4df;
+  color: #714b16;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .a4-sheet {
@@ -16,11 +28,19 @@
   background: #ffffff;
   color: #111827;
   font-family: 'Segoe UI', Arial, sans-serif;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-  border-radius: 4px;
+  box-shadow: 0 12px 32px rgba(30, 45, 36, 0.14);
+  border: 1px solid #d7dbd4;
+  border-radius: 0;
   overflow: visible;
+  color-scheme: light;
   display: flex;
   flex-direction: column;
+}
+
+:root[data-theme="dark"] .a4-page-fit-warning {
+  border-color: #6b512f;
+  background: #3a2b1b;
+  color: #ffd399;
 }
 
 .a4-sheet.tpl-classic,
@@ -143,12 +163,12 @@
 
 /* Classic Template */
 .a4-header.tpl-classic {
-  border-bottom: 2px solid #1e3a8a;
+  border-bottom: 2px solid #2b5548;
   padding-bottom: 10px;
 }
 
 .a4-header.tpl-classic .a4-role {
-  color: #1e3a8a;
+  color: #2b5548;
 }
 
 .a4-sheet.tpl-classic .a4-profile-photo {
@@ -157,7 +177,7 @@
 
 /* Modern Indigo Template */
 .a4-header.tpl-modern {
-  background: #4338ca;
+  background: #245c4d;
   color: #ffffff;
   padding: 22px 28px 18px;
   margin-bottom: 0;
@@ -178,8 +198,13 @@
   padding: 18px 28px;
 }
 
+/* Keep full-width template sections on the same text column as the name block. */
+.a4-sheet:is(.tpl-modern, .tpl-emerald, .tpl-coral) > .a4-single-body {
+  padding: 18px 28px;
+}
+
 .tpl-modern .a4-sec h3 {
-  color: #4338ca;
+  color: #245c4d;
 }
 
 /* Minimalist Teal Template */
@@ -195,7 +220,7 @@
 
 /* Tech Two-Column Template */
 .a4-header.tpl-tech {
-  background: #312e81;
+  background: #263d32;
   color: #ffffff;
   padding: 20px 26px 16px;
   margin-bottom: 0;
@@ -253,7 +278,7 @@
 }
 
 .tpl-tech .a4-sec h3 {
-  color: #312e81;
+  color: #263d32;
 }
 
 /* Shared Section Styles */
@@ -265,7 +290,7 @@
 .a4-sec h3 {
   font-size: 11px;
   letter-spacing: 1.05px;
-  color: #1e3a8a;
+  color: #245c4d;
   border-bottom: 1px solid #d1d5db;
   padding-bottom: 3px;
   margin-bottom: 8px;
@@ -284,9 +309,9 @@
 }
 
 .a4-skill-pill {
-  background: #eef2ff;
-  color: #1e1b4b;
-  border: 1px solid #c7d2fe;
+  background: #edf2ec;
+  color: #253c31;
+  border: 1px solid #cbd8ca;
   padding: 2px 7px;
   border-radius: 4px;
   font-size: 9.5px;

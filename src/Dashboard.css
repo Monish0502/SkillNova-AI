@@ -9,16 +9,25 @@
 /* Sidebar */
 
 .sidebar {
+  position: sticky;
+  top: 0;
   width: 255px;
-  min-height: 100vh;
-  max-height: 100vh;
+  height: 100vh;
+  min-height: 100dvh;
+  max-height: 100dvh;
+  align-self: flex-start;
   overflow-y: auto;
+  scrollbar-width: none;
   background: #10182a;
   border-right: 1px solid #263149;
   padding: 28px 18px;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+}
+
+.sidebar::-webkit-scrollbar {
+  display: none;
 }
 
 .dashboard-logo {
@@ -793,23 +802,61 @@
   }
 
   .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
     width: 100%;
+    height: auto;
     min-height: auto;
+    max-height: min(40dvh, 250px);
+    padding: 11px 14px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-right: 0;
   }
 
   .dashboard-logo {
-    margin-bottom: 20px;
+    margin-bottom: 8px;
+    padding-left: 4px;
+    font-size: 19px;
+  }
+
+  .menu-label {
+    margin-bottom: 6px;
+    padding-left: 4px;
+    font-size: 9px;
   }
 
   .side-menu {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .side-menu::-webkit-scrollbar,
+  .sidebar-bottom::-webkit-scrollbar {
+    display: none;
+  }
+
+  .profile-menu-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 9px 11px;
   }
 
   .sidebar-bottom {
-    margin-top: 16px;
+    width: 100%;
+    margin-top: 6px;
+    padding-top: 6px;
     flex-direction: row;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: 7px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
   }
 
   .dashboard-grid {
@@ -817,7 +864,7 @@
   }
 
   .dashboard-main {
-    padding: 20px;
+    padding: 20px clamp(14px, 4vw, 24px);
   }
 }
 
@@ -829,6 +876,27 @@
   .dashboard-header {
     flex-direction: column;
     align-items: flex-start;
+    gap: 12px;
+  }
+
+  .user-info {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .user-profile-chip {
+    max-width: 190px;
+  }
+
+  .notif-dropdown {
+    position: fixed;
+    top: 74px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-height: min(65dvh, 460px);
+    overflow-y: auto;
   }
 
   .welcome-card {

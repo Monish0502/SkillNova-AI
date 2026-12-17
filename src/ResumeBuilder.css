@@ -516,6 +516,7 @@
 .builder-download-section { margin: 24px 0 12px; padding: 24px; border: 1px solid #3d4772; border-radius: 16px; background: linear-gradient(135deg, #17233b, #111a2b); }
 .builder-download-section h2 { font-size: 20px; margin: 4px 0 6px; }
 .builder-download-section p { color: #aab5c9; font-size: 13px; line-height: 1.5; margin-bottom: 16px; }
+.builder-download-section .export-hint { margin: 14px 0 0; font-size: 12px; }
 
 .preview-sticky-header {
   display: flex;

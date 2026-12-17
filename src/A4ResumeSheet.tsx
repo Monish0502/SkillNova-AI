@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import './A4ResumeSheet.css'
 import type { ResumeBuilderData } from './types'
 
@@ -6,6 +7,31 @@ type A4ResumeSheetProps = {
 }
 
 function A4ResumeSheet({ data }: A4ResumeSheetProps) {
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const [hasOverflow, setHasOverflow] = useState(false)
+
+  useEffect(() => {
+    const sheet = sheetRef.current
+    if (!sheet) return
+
+    let frame = 0
+    const measure = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const exceedsPage = sheet.scrollHeight > sheet.clientHeight + 12
+        setHasOverflow(current => current === exceedsPage ? current : exceedsPage)
+      })
+    }
+
+    measure()
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+    observer?.observe(sheet)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer?.disconnect()
+    }
+  }, [data])
+
   const contactItems = [data.email, data.phone, data.location].filter(Boolean)
   const linkItems = data.enabledOptional.links
     ? [data.linkedin, data.github, data.portfolio].filter(Boolean)
@@ -105,7 +131,7 @@ function A4ResumeSheet({ data }: A4ResumeSheetProps) {
 
   return (
     <div className="a4-preview-frame">
-      <div className={`a4-sheet tpl-${data.template}`} style={{ '--resume-accent': data.template === 'emerald' ? '#136b5b' : '#c4543e' } as React.CSSProperties}>
+      <div ref={sheetRef} className={`a4-sheet tpl-${data.template}`} style={{ '--resume-accent': data.template === 'emerald' ? '#136b5b' : '#c4543e' } as React.CSSProperties}>
         <header className={`a4-header tpl-${data.template}`}>
           {data.photo && <img className="a4-profile-photo" src={data.photo} alt="Profile" />}
           <h1>{data.fullName || 'Your Name'}</h1>
@@ -266,6 +292,11 @@ function A4ResumeSheet({ data }: A4ResumeSheetProps) {
           </div>
         )}
       </div>
+      {hasOverflow && (
+        <p className="a4-page-fit-warning" role="status">
+          Some content extends beyond one A4 page. Shorten a few details or turn off optional sections before exporting.
+        </p>
+      )}
     </div>
   )
 }

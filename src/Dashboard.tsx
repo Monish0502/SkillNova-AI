@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import './Dashboard.css'
 import ThemeToggle from './ThemeToggle'
+import PwaInstallButton from './PwaInstallButton'
 import type {
   AppNotification,
   Job,
@@ -137,6 +138,7 @@ function Dashboard({
         <p className="menu-label">MAIN MENU</p>
 
         <nav className="side-menu">
+          <PwaInstallButton />
           <button
             type="button"
             className="profile-menu-btn home-menu-btn"

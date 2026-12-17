@@ -1,15 +1,15 @@
 :root {
-  --bg-primary: #080d1b;
-  --bg-surface: #131d31;
-  --bg-sidebar: #10182a;
-  --border-subtle: #263149;
-  --accent: #7865ff;
-  --accent-light: #a99cff;
-  --text-main: #f5f6ff;
-  --text-muted: #929db4;
+  --bg-primary: #f2eee4;
+  --bg-surface: #fcfaf4;
+  --bg-sidebar: #17261f;
+  --border-subtle: #dcd5c7;
+  --accent: #2b5548;
+  --accent-light: #765a2d;
+  --text-main: #20271f;
+  --text-muted: #5e665e;
 
   font-family: 'Inter', 'Segoe UI Variable', 'Aptos', 'Segoe UI', system-ui, sans-serif;
-  color-scheme: dark;
+  color-scheme: light;
   color: var(--text-main);
   background: var(--bg-primary);
   font-synthesis: none;

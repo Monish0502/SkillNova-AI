@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "SkillNova AI Career Studio",
+  "short_name": "SkillNova",
+  "description": "Build your skills, shape your future.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2eee4",
+  "theme_color": "#17261f",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "./pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

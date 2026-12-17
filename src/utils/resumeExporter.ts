@@ -317,6 +317,7 @@ function printResumeInCurrentTab(): void {
   printStyles.id = 'skillnova-resume-print-styles'
   printStyles.textContent = `
     @page { size: A4; margin: 0; }
+    *, *::before, *::after { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     @media print {
       html, body, #root, .dashboard, .dashboard-main { width: 210mm !important; min-width: 210mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; overflow: visible !important; }
       body * { visibility: hidden !important; }
@@ -413,17 +414,19 @@ export async function exportResumeAsA4Pdf(data: ResumeBuilderData): Promise<void
     return
   }
 
+  await document.fonts.ready
   const renderedSheet = await getRenderedResumeSheet(data)
   if (renderedSheet) {
     const styles = collectDocumentCss()
     printWin.document.open()
     printWin.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(data.fullName || 'Resume')} - A4 Resume</title><style>${styles}
       @page { size: A4; margin: 0; }
+      *, *::before, *::after { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       html, body { margin: 0 !important; padding: 0 !important; width: 210mm; min-height: 297mm; background: #fff !important; }
       .a4-preview-frame { width: 210mm !important; min-height: 297mm !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; overflow: visible !important; }
-      .a4-sheet { width: 210mm !important; max-width: none !important; min-height: 297mm !important; height: auto !important; aspect-ratio: 210 / 297 !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; overflow: visible !important; }
+      .a4-sheet { width: 210mm !important; max-width: none !important; min-height: 297mm !important; height: auto !important; aspect-ratio: 210 / 297 !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; overflow: visible !important; break-after: avoid-page !important; }
       @media print { html, body { width: 210mm; min-height: 297mm; } }
-    </style></head><body>${renderedSheet.outerHTML}<script>window.onload=function(){Promise.all(Array.from(document.images).map(image=>image.decode().catch(()=>{}))).then(function(){setTimeout(function(){window.focus();window.print()},250)})}</script></body></html>`)
+    </style></head><body>${renderedSheet.outerHTML}<script>window.onload=function(){Promise.all(Array.from(document.images).map(image=>image.decode().catch(()=>{}))).then(function(){return document.fonts?document.fonts.ready:Promise.resolve()}).then(function(){setTimeout(function(){window.focus();window.print()},250)})}</script></body></html>`)
     printWin.document.close()
     return
   }
